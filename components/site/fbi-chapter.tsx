@@ -112,7 +112,8 @@ export function FbiChapter() {
               </span>
               {row.title}
             </h3>
-            <div className="grid grid-rows-[0fr] opacity-0 transition-[grid-template-rows,opacity] duration-500 ease-out group-data-[active=true]/step:grid-rows-[1fr] group-data-[active=true]/step:opacity-100">
+            {/* On a phone the text keeps its height and only fades, so the screen under it never changes size. */}
+            <div className="grid opacity-0 lg:grid-rows-[0fr] transition-[grid-template-rows,opacity] duration-500 ease-out lg:group-data-[active=true]/step:grid-rows-[1fr] group-data-[active=true]/step:opacity-100">
               <div className="overflow-hidden">
                 <p className="mt-3 max-w-[46ch] font-sans text-[14px] leading-[22px] text-secondary sm:text-[16px] sm:leading-7">{row.body}</p>
                 <ul className="mt-4 hidden max-w-[46ch] space-y-2 lg:block">

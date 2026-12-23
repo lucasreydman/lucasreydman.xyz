@@ -369,6 +369,13 @@
   );
 }
 
+/* How far a panel has settled. Not inherited, so moving it restyles the panel and none of what is inside. */
+@property --e {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 1;
+}
+
 .w {
   display: inline-block;
   overflow: hidden;

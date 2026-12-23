@@ -14,7 +14,7 @@ import { cn } from "@/lib/utils";
   One project, one shot.
 
   The panel is the project's own world: its ground, its type, its real mark.
-  As it scrolls in, the panel grows to fill the width and its corners square
+  As it scrolls in on a desk, the panel grows to fill the width and its corners square
   off, the way a camera settles on a subject. Then the question it answers
   rises word by word, and its screen comes up on a spring. Under the words is
   what a reader can do about it (`ProjectAction`) and the way to its page. One screen per
@@ -35,13 +35,14 @@ export function ProjectShot({ project, flip }: { project: Project; flip: boolean
   const frameOf = (id: string) => (PHONES.has(id) ? phone : card);
 
   const settle = {
+    "--e": 1,
     transform: "scale(calc(0.93 + 0.07 * var(--e)))",
     borderRadius: "calc(12px + (1 - var(--e)) * 36px)",
   } as CSSProperties;
 
   return (
     <Shot className="px-2 py-1 sm:px-3">
-      <div className={cn("brand overflow-hidden bg-ground", `b-${brand}`)} style={settle}>
+      <div data-settle className={cn("brand overflow-hidden bg-ground", `b-${brand}`)} style={settle}>
         {/* On a phone the order is name and question, then the screen, then the rest.
             On a desk the words stack in one column and the screens hold the other. */}
         <div

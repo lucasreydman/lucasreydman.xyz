@@ -4,11 +4,12 @@ import { Mark } from "./mark";
 
 /**
  * The bar over every page of the site's own (not over a project's page, which
- * wears that project's brand and has its own way back).
+ * wears that project's brand and has its own way back). Solid below a desk
+ * width: a blur over a moving page is redrawn on every frame of a scroll.
  */
 export function SiteNav() {
   return (
-    <header data-noprint className="sticky top-0 z-40 border-b border-line bg-ground/85 backdrop-blur-md">
+    <header data-noprint className="sticky top-0 z-40 border-b border-line bg-ground lg:bg-ground/85 lg:backdrop-blur-md">
       <div className="mx-auto flex h-14 w-full max-w-[1440px] items-center justify-between gap-4 px-4 sm:px-6">
         <Link href="/" className="flex shrink-0 items-center gap-2.5 whitespace-nowrap font-display text-[14px] font-bold tracking-[-0.01em] text-ink sm:text-[15px]">
           <Mark />

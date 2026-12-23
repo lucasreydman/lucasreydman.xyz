@@ -18,6 +18,11 @@ import { useEffect, useRef, type ReactNode } from "react";
  *   - the position is eased toward the scroll a little each frame, so a wheel
  *     tick or a flick lands softly.
  *
+ * Its length is measured from its own boxes, never from `window.innerHeight`: a
+ * phone's toolbar slides back in on the way up and changes that number, which
+ * made the screens jump under the finger. Sizes are read when a box changes, so
+ * a scroll frame reads one position and writes transforms.
+ *
  * `steps` are the captions (one is active at a time) and `screens` the screens,
  * in the same order. Styling of the active caption is by `data-active`.
  */
@@ -32,20 +37,26 @@ export function Stage({ steps, screens, label }: { steps: ReactNode[]; screens: 
     const pans = frames.map((f) => f.firstElementChild as HTMLElement);
     const caps = [...el.querySelectorAll<HTMLElement>("[data-step]")];
     const rail = el.querySelector<HTMLElement>("[data-rail]");
+    const held = el.firstElementChild as HTMLElement;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     let target = 0;
     let shown = 0;
     let frame = 0;
     let active = -1;
+    let span = 0;
+    let overs = pans.map(() => 0);
 
     const clamp = (v: number) => Math.min(1, Math.max(0, v));
     const smooth = (t: number) => t * t * (3 - 2 * t);
 
+    const measure = () => {
+      span = el.offsetHeight - held.offsetHeight - parseFloat(getComputedStyle(held).top);
+      overs = pans.map((pan, k) => Math.max(0, pan.scrollHeight - frames[k].clientHeight));
+    };
+
     const read = () => {
-      const rect = el.getBoundingClientRect();
-      const span = rect.height - window.innerHeight;
-      target = span > 0 ? clamp(-rect.top / span) : 0;
+      target = span > 0 ? clamp(-el.getBoundingClientRect().top / span) : 0;
     };
 
     const draw = () => {
@@ -62,7 +73,7 @@ export function Stage({ steps, screens, label }: { steps: ReactNode[]; screens: 
 
       frames.forEach((fr, k) => {
         const pan = pans[k];
-        const over = Math.max(0, pan.scrollHeight - fr.clientHeight);
+        const over = overs[k];
         if (k < i) {
           fr.style.transform = "scale(0.94)";
           fr.style.opacity = "0";
@@ -98,12 +109,18 @@ export function Stage({ steps, screens, label }: { steps: ReactNode[]; screens: 
       if (!frame) frame = requestAnimationFrame(draw);
     };
 
+    const sizes = new ResizeObserver(() => {
+      measure();
+      tick();
+    });
+    [el, held, ...frames, ...pans].forEach((box) => sizes.observe(box));
+
+    measure();
     tick();
     window.addEventListener("scroll", tick, { passive: true });
-    window.addEventListener("resize", tick);
     return () => {
       window.removeEventListener("scroll", tick);
-      window.removeEventListener("resize", tick);
+      sizes.disconnect();
       cancelAnimationFrame(frame);
     };
   }, [n]);
