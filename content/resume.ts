@@ -19,11 +19,11 @@ export const experience: Role[] = [
       kept safe to change, each figure from the fbi-basketball repo.
     */
     detail: [
-      "Lead engineering and product for a paid fantasy basketball platform with a community of 6,000+ managers, on a team of two: I design the features and build them end to end, from first commit in May 2026 to public launch that September. Authored 880+ of the repo's 1,000 merged pull requests in a 240,000-line TypeScript codebase.",
+      "Lead engineering and product for a paid fantasy basketball platform with a community of 6,000+ managers, on a team of two: I design the features and build them end to end, from first commit in May 2026 to public launch that September. Authored 1,100+ of the repo's 1,270+ merged pull requests in a 268,000-line TypeScript codebase.",
       "Built checkout and fulfilment for paid access. A signature-checked order webhook joins on the user id, never on email, grants the tier and the Discord role, and ends access on a refund.",
       "Wrote the entry-fee reconciliation job. Every 30 minutes it matches paid entrants to accounts on a ledger keyed by league and provider entry id, so a re-run cannot add anyone twice, and it sends ambiguous cases to a review queue.",
-      "Keep production safe to change: 170+ SQL migrations applied to a fresh database in CI, 330+ unit test files, 27 Playwright specs, a secret scan on every pull request, and preview deployments on a read-only database role.",
-      "Wrote the projection engine behind every ranking and trade verdict, run twice a day in eight isolated stages, with an admin page that traces any player through each stage, so any number on the board can be explained.",
+      "Keep production safe to change: 180+ SQL migrations applied to a fresh database in CI, 370+ unit test files, 28 Playwright specs, a secret scan on every pull request, and preview deployments on a read-only database role.",
+      "Wrote the projection engine behind every redraft ranking and trade verdict, run twice a day in eight isolated stages with an admin page that traces any player through each, and a second engine that publishes the dynasty boards.",
       "Use AI agents (Claude Code, Codex) at every stage, from spec to code, tests and review, and hold their changes to the same gate as my own. In the product, the Claude API reads injury news, limited to bounded, cited adjustments.",
     ],
   },
@@ -200,13 +200,13 @@ export const resumeProjects: { brand: Brand; name: string; line: string; short: 
   {
     brand: "glue",
     name: "GLUE Index",
-    line: "An NBA index of the players who win possessions and avoid mistakes without needing the ball: fourteen play-by-play components, z-scored and weighted, rescored every night back to 2005-06.",
+    line: "An NBA index of the players who win possessions and avoid mistakes without needing the ball: fourteen play-by-play components, z-scored and weighted. Updated nightly, with every season since 2005-06.",
     short: "NBA index of off-ball value: fourteen play-by-play components, z-scored and weighted, rescored nightly.",
   },
   {
     brand: "sharprfi",
     name: "SHARPRFI",
-    line: "MLB first-inning model. A Poisson model and a batter-by-batter simulation price every game, with fair odds and a published backtest.",
+    line: "MLB first-inning model. A Poisson model and a batter-by-batter simulation price every game, with fair odds and a published backtest. Built with Francisco Nevarez.",
     short: "MLB first-inning run model: Poisson plus batter-by-batter simulation, fair odds, published backtest.",
   },
   {
@@ -224,14 +224,20 @@ export const resumeProjects: { brand: Brand; name: string; line: string; short: 
   {
     brand: "lineup-lab",
     name: "Lineup Lab",
-    line: "Shows what a fantasy football trade does to both starting lineups, week by week, by re-optimizing each roster.",
-    short: "Shows what a fantasy football trade does to both starting lineups, week by week.",
+    line: "Reads a Sleeper league and lists the week's moves in order: who to start, who to pick up, and what a trade does to both lineups, by re-optimizing each roster week by week.",
+    short: "Lists a fantasy football team's moves for the week, and what a trade does to both lineups.",
   },
   {
     brand: "hitlist",
     name: "Hitlist",
     line: "Ranks hit props by batter versus pitcher history, weighted by sample size, with a hit chance from expected at bats.",
     short: "Ranks MLB hit props by batter versus pitcher history, weighted by sample size.",
+  },
+  {
+    brand: "hoopiq",
+    name: "HoopIQ",
+    line: "Daily NBA trivia across seven games. Every question and its difficulty is worked out from the data, and a morning refresh only publishes if it passes its own checks.",
+    short: "Daily NBA trivia, with questions and difficulty generated from data that refreshes and checks itself.",
   },
   {
     brand: "phantomgm",
@@ -260,7 +266,7 @@ export const schoolProject = {
 
 /** The rest of the projects, named with what each is. The sheet leads into this with a pointer to the site. */
 export const alsoBuilt =
-  "TPDL (dynasty league platform), GLUE Index (NBA player index), Fandex (franchise index), SHARPRFI and Hitlist (MLB betting models), Playcaller and Lineup Lab (fantasy football tools), PhantomGM (lineup autopilot, with my team) and Blakey Breakthrough (client dashboard).";
+  "TPDL (dynasty league platform), GLUE Index (NBA player index), Fandex (franchise index), SHARPRFI (MLB model, with Francisco Nevarez), Hitlist (hit props), Playcaller and Lineup Lab (fantasy football), HoopIQ (NBA trivia), PhantomGM (with my team) and Blakey Breakthrough (client dashboard).";
 
 /*
   The three lines under "What I do there" in the FBI chapter on the home page.
@@ -269,6 +275,6 @@ export const alsoBuilt =
 */
 export const fbiChapterLines = [
   "Wrote the projection engine behind every redraft ranking, tier and trade verdict: shrinkage on per-minute rates, z-score valuation and Jenks tiering, rerun twice a day.",
-  "Built the trade calculator, which judges a deal by each category's weekly win probability.",
+  "Wrote the dynasty engine, which publishes those boards twice a month, the trade calculator, which judges a deal by each category's weekly win probability, and Start / Sit, which plays a night or a week out 20,000 times.",
   "Lead product engineering for the platform: the site, payments, Fantrax, Yahoo, Sleeper and ESPN league integrations, and the Discord bot for a community of more than six thousand.",
 ];

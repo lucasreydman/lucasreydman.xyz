@@ -29,24 +29,24 @@
   outline-offset: calc(var(--px) * -1);
 }
 
-/* .board: rank, player, team, GP, Min, GLUE, strip, seven credits, seven debits (usage is the wide one). */
+/* .board: rank, player, GLUE, strip, team, GP, Min, seven credits, seven debits (usage is the wide one). */
 .glue-board {
   display: grid;
   align-items: center;
   grid-template-columns:
-    calc(var(--px) * 38) minmax(0, 1fr) calc(var(--px) * 42) calc(var(--px) * 34) calc(var(--px) * 50)
-    calc(var(--px) * 58) calc(var(--px) * 92)
-    calc(var(--px) * 36) repeat(6, calc(var(--px) * 30))
-    calc(var(--px) * 36) calc(var(--px) * 40) repeat(5, calc(var(--px) * 30));
+    calc(var(--px) * 34) minmax(0, 1fr) calc(var(--px) * 58) calc(var(--px) * 74) calc(var(--px) * 38)
+    calc(var(--px) * 32) calc(var(--px) * 46)
+    calc(var(--px) * 36) repeat(6, calc(var(--px) * 28))
+    calc(var(--px) * 36) calc(var(--px) * 40) repeat(5, calc(var(--px) * 28));
 }
 
-/* .board-careers, as the value table uses it: rank, player, team, Min, GLUE, strip, Overall, Salary, AAV, GLUE per $1M. */
+/* .board-careers, as the value table uses it: rank, player, GLUE per $1M, team, Min, GLUE, strip, Overall, Salary, AAV. */
 .glue-value {
   display: grid;
   align-items: center;
   grid-template-columns:
-    calc(var(--px) * 48) minmax(0, 1fr) calc(var(--px) * 56) calc(var(--px) * 60) calc(var(--px) * 76)
-    calc(var(--px) * 116) calc(var(--px) * 84) calc(var(--px) * 88) calc(var(--px) * 88) calc(var(--px) * 136);
+    calc(var(--px) * 48) minmax(0, 1fr) calc(var(--px) * 124) calc(var(--px) * 50) calc(var(--px) * 60)
+    calc(var(--px) * 72) calc(var(--px) * 112) calc(var(--px) * 80) calc(var(--px) * 84) calc(var(--px) * 84);
 }
 
 /* .equation math */

@@ -3,7 +3,7 @@ import type { ProjectDepth } from "../types";
 /*
   Written from the tpdl repo and checked item by item against it: every route
   under src/app, the shared rows in src/components, the rules and models in
-  src/lib, the 68 migrations in supabase/migrations and the scripts folder.
+  src/lib, the 75 migrations in supabase/migrations and the scripts folder.
   TPDL is a private league, so no team, manager or result appears here. Every
   number is a constant, a default setting or a count in that code.
 
@@ -34,7 +34,7 @@ export const depth: ProjectDepth = {
         {
           name: "Week projection",
           detail:
-            "Each side's projected final is its points so far plus the expected points from every game its starters have left. A live game counts only its remaining share, and a blowout discounts starters who are likely done for the night.",
+            "Each side's projected final is its points so far plus the expected points from every game its starters have left. A live game counts what he should still add, from the score, his minutes, his fouls and the night he is having.",
         },
         {
           name: "League median",
@@ -70,7 +70,7 @@ export const depth: ProjectDepth = {
         {
           name: "Daily lineups",
           detail:
-            "Ten starting spots (five positions, a guard, a forward and three flex), a bench, two injured lists and a taxi squad. Tap a player's slot and every seat he can legally take lights up; tap one to move or swap.",
+            "Ten starting spots (five positions, a guard, a forward and three flex), a bench, two injured lists and a taxi squad. Each player stands on his NBA team's two colours. Tap a slot and every seat he can legally take lights up; tap one to move or swap.",
         },
         {
           name: "Locks at tip-off",
@@ -80,7 +80,7 @@ export const depth: ProjectDepth = {
         {
           name: "Auto-set",
           detail:
-            "One button fills the lineup for a single day or the whole week from the projections. It seats the most restrictive positions first so a center never uses up a flex spot, then swaps in any benched player who beats a starter he can replace.",
+            "One button fills the lineup for a single day or the whole week from the projections. The best lineup is solved exactly, so it finds moves a seat by seat fill would miss, such as sliding a center to forward to make room for another one.",
         },
         {
           name: "Morning auto-set",
@@ -90,7 +90,7 @@ export const depth: ProjectDepth = {
         {
           name: "Auto-sub",
           detail:
-            "A manager can name a bench player as the backup for a starter who might sit. If the starter is ruled out before the backup's game tips, the backup takes the seat for that day and the manager is notified, whether or not the app is open.",
+            "A manager can name a bench or short-term injured player as the backup for a starter who might sit. If the starter is ruled out the backup takes the seat for that day, even when the backup's own game came first, and the manager is notified whether or not the app is open.",
         },
         {
           name: "Injured lists",
@@ -141,7 +141,7 @@ export const depth: ProjectDepth = {
         {
           name: "Weekly add limit",
           detail:
-            "Each team gets a set number of adds per week, four by default. The count shows on the matchup and team screens and resets with each new fantasy week.",
+            "Each team gets a set number of adds per week, five by default. The count shows on the matchup and team screens and resets with each new fantasy week.",
         },
         {
           name: "Rookie contracts",
@@ -151,7 +151,7 @@ export const depth: ProjectDepth = {
         {
           name: "Compare",
           detail:
-            "Two players side by side, each stat as a mirrored bar scaled to the larger of the two values. Each player keeps one colour the whole way down, and there is no overall verdict.",
+            "Up to four careers on one chart, lined up by age, NBA year or season, for any stat per game, per 36 minutes or in total. Hold and slide to read any season. The same numbers sit in tables underneath, and this season has its own tab.",
         },
         {
           name: "Fantasy leaders",
@@ -176,7 +176,7 @@ export const depth: ProjectDepth = {
         {
           name: "Fantasy points",
           detail:
-            "His league rank by season total and per game, and his points per game over five windows: season, last 30 days, last five games, the rest-of-season projection and last season. The per-game rank needs at least half the games of the most-played player.",
+            "His league rank by season total and per game, and his points per game over four windows: season, last 30 days, last five games and last season. The per-game rank needs at least half the games of the most-played player.",
         },
         {
           name: "Per-game table",
@@ -187,6 +187,11 @@ export const depth: ProjectDepth = {
           name: "Game log",
           detail:
             "Every game with the result, the full line, makes and attempts from the field, from three and at the line, and a double-double or triple-double badge. Games he sat are listed with the reason.",
+        },
+        {
+          name: "Career trend",
+          detail:
+            "His whole career as a line under the game log, for any stat per game, per 36 minutes or in total, with the average rotation player at his position to hold it against, at the same age or in the same season.",
         },
         {
           name: "Depth chart",
@@ -215,7 +220,12 @@ export const depth: ProjectDepth = {
         {
           name: "Standings",
           detail:
-            "Seed, record, games back and points for, with your row in green. A bye line and a playoff line are drawn into the table, and the desktop layout adds winning percentage, points against, differential and streak.",
+            "Record and six numbers for each team: points for, average week, Max PF, points against, net margin and lineup efficiency. Each shows its place in the league and is coloured by it, green through amber to red, with the bye and playoff lines drawn into the table.",
+        },
+        {
+          name: "Max PF and efficiency",
+          detail:
+            "Max PF is what a team's best possible lineup every day would have scored from its starters and bench. Efficiency is the share of it the team really got, so a thin roster and a badly set one read differently.",
         },
         {
           name: "How standings work",
@@ -275,6 +285,11 @@ export const depth: ProjectDepth = {
           name: "Trade details",
           detail:
             "An offer opens to show who gets what, with each player's averages and the answer buttons. The open trade lives in the address, so Back returns to the same deal.",
+        },
+        {
+          name: "What is in the way",
+          detail:
+            "A trade that cannot go through yet says why before anyone taps Accept: a full roster, a healthy player on an injured list, a rookie contract. When a full roster is the reason, the drop is chosen in the same step as the trade.",
         },
         {
           name: "Trade block",
@@ -339,7 +354,7 @@ export const depth: ProjectDepth = {
         {
           name: "Mock draft and past drafts",
           detail:
-            "The next class's board laid over the NBA's order by record, and every earlier league draft pick by pick with the player each one became.",
+            "A mock draft runs on the draft room's own board: pick a spot, draw a lottery if you like, and the other teams choose for themselves, now and then reaching past the best player left. Every earlier league draft is kept pick by pick with the player each one became.",
         },
       ],
     },
@@ -369,7 +384,7 @@ export const depth: ProjectDepth = {
         {
           name: "Direct messages",
           detail:
-            "One thread per pair of managers. Every two-team trade between them shows in that thread as a card, including when it is withdrawn, declined or accepted.",
+            "One thread per pair of managers, with photos. Every two-team trade between them shows in that thread as a card, including when it is withdrawn, declined or accepted.",
         },
         {
           name: "Live feed",
@@ -379,12 +394,12 @@ export const depth: ProjectDepth = {
         {
           name: "Down to the wire",
           detail:
-            "At noon Eastern on a regular season week's last day, or an hour before an earlier tip, each matchup where the trailing team still has at least a 35% chance gets a card in chat with the score and win chance. The managers in those matchups get their own push, and the rest of the league is told which games are close.",
+            "At noon Eastern on a regular season week's last day, or an hour before an earlier tip, each matchup where the trailing team still has at least a 35% chance gets a card in chat with the score and win chance. The teams still fighting for the median are drawn above and below its projected line, and the managers involved get their own push.",
         },
         {
           name: "Weekly recap",
           detail:
-            "At 10am Eastern the morning after a week closes, one card sums it up: top scores, every result, the best players and single games, who beat their projection by the most, and the starters who played real minutes and still came up short.",
+            "At 10am Eastern the morning after a week closes, one card sums it up: every result with the closest, the blowout and the upset marked, awards such as the lucky win and the coach of the week by share of Max PF, the best players and single games, the best pickup, and the points left on benches.",
         },
       ],
     },
@@ -619,6 +634,16 @@ export const depth: ProjectDepth = {
         "A player's expected points per game blend ESPN's projection with what he has done this season, with the projection counting as ten games, so real production carries half the weight after ten. Each game is capped to a band around the starting point that widens as games add up, recent games count more with a 20-game half-life, and a healthy scratch counts as three zero-point games.",
     },
     {
+      name: "The day's projection",
+      detail:
+        "When a player sits, his teammates pick up about 0.6 of his usual production for that game, split by position and by how much room each has to grow. The share was checked by replaying this season's games with only what was known beforehand.",
+    },
+    {
+      name: "Best lineup, solved exactly",
+      detail:
+        "Auto-set and Max PF use the same assignment solver, the Hungarian method: the open seats are filled for the most points in total, then to leave no seat empty, then to move as few players as possible.",
+    },
+    {
       name: "Week projection and win probability",
       detail:
         "For each team the model sums expected points from every remaining starter game and a variance for them: per-game noise at half the projection, a 7% chance a player sits a game that has not tipped (more when the NBA lists him probable, questionable or doubtful), and a shared 15% projection error. The win chance is the Student-t probability that one team's projected final beats the other's.",
@@ -641,7 +666,7 @@ export const depth: ProjectDepth = {
     {
       name: "League rules live on the server",
       detail:
-        "Lineup, roster, trade, draft and commissioner changes go through server actions (60 exported from one file), and each checks the rules itself: slot eligibility, locks, the add limit, injured list and taxi rules, the deadline, the pause switch. An unexpected failure is caught, logged with a short code and shown to the manager with that code.",
+        "Lineup, roster, trade, draft and commissioner changes go through server actions (62 exported from one file), and each checks the rules itself: slot eligibility, locks, the add limit, injured list and taxi rules, the deadline, the pause switch. An unexpected failure is caught, logged with a short code and shown to the manager with that code.",
     },
     {
       name: "A lineup is a record of each day",
@@ -676,7 +701,7 @@ export const depth: ProjectDepth = {
     {
       name: "Checks instead of a test suite",
       detail:
-        "There is no unit test framework in the repo. A Playwright script, run after a production deploy, signs in as a manager, opens 13 pages read-only with server actions blocked, retries once after 30 seconds, and can put the previous deploy back if a page is broken; other scripts exercise lineup writes against a team and restore its rows, drive the manager actions against a local copy of the database, and audit saved lineups for illegal seats.",
+        "There is no unit test framework in the repo. A Playwright script, run after a production deploy, signs in as a manager, opens 14 pages read-only with server actions blocked, retries once after 30 seconds, and can put the previous deploy back if a page is broken; other scripts exercise lineup writes against a team and restore its rows, drive the manager actions against a local copy of the database, and audit saved lineups for illegal seats.",
     },
     {
       name: "A read-only API for FBI Basketball",

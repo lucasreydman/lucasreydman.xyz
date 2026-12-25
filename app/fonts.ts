@@ -4,13 +4,13 @@ import {
   Barlow_Condensed,
   Big_Shoulders,
   DM_Sans,
+  Figtree,
   Geist,
   Geist_Mono,
-  IBM_Plex_Mono,
+  Gabarito,
   Instrument_Sans,
   Inter,
   Martian_Mono,
-  Poppins,
   Sofia_Sans,
   Sofia_Sans_Extra_Condensed,
   Sometype_Mono,
@@ -68,14 +68,8 @@ const barlowCondensed = Barlow_Condensed({
   preload: false,
 });
 
-/* Fandex: Archivo, which PhantomGM already loads with its width axis, and IBM Plex Mono for figures. */
-const plexMono = IBM_Plex_Mono({
-  variable: "--font-plex-mono",
-  subsets: ["latin"],
-  weight: ["400", "500"],
-  display: "swap",
-  preload: false,
-});
+/* Fandex: one family, from its text at 400 to its wordmark at 900. */
+const gabarito = Gabarito({ variable: "--font-gabarito", subsets: ["latin"], display: "swap", preload: false });
 
 /* Playcaller */
 const bigShoulders = Big_Shoulders({
@@ -91,14 +85,8 @@ const instrumentSans = Instrument_Sans({
   preload: false,
 });
 
-/* Lineup Lab */
-const poppins = Poppins({
-  variable: "--font-poppins",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  display: "swap",
-  preload: false,
-});
+/* Lineup Lab: Figtree for reading, and Barlow Condensed, which TPDL already loads, for headings and scores. */
+const figtree = Figtree({ variable: "--font-figtree", subsets: ["latin"], display: "swap", preload: false });
 
 /* GLUE Index */
 const sofiaSans = Sofia_Sans({ variable: "--font-sofia-sans", subsets: ["latin"], display: "swap", preload: false });
@@ -126,10 +114,10 @@ export const fontVariables = [
   archivo,
   barlow,
   barlowCondensed,
-  plexMono,
+  gabarito,
   bigShoulders,
   instrumentSans,
-  poppins,
+  figtree,
   sofiaSans,
   sofiaCondensed,
   sometypeMono,

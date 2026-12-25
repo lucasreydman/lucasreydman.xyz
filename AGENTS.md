@@ -30,6 +30,7 @@ A portfolio, and a single scroll. In order: who he is, the job he has now, the o
 - `components/site/fbi-chapter.tsx`: FBI Basketball as a chapter. It opens by saying what FBI is and what he does there, then a held stage steps through four screens with what each is for, and it closes on the engine and the cards.
 - `components/motion/stage.tsx`: the held stage. Lucas likes that the page stops and goes through the screens, but the first version felt like being stuck because nothing moved for long stretches. The rule: **something always answers the scroll.** A progress rail fills, the held screen pans inside its frame, the next screen slides up over the last in proportion to the scroll, and the position eases toward the scroll each frame. Keep all four if this is ever touched. Never size it from `window.innerHeight`: a phone's toolbar returns on the way up and the screens jump.
 - `components/site/project-shot.tsx`: every other project is one shot in its own brand, with one screen at readable size. `Shot` (in `components/motion/scroll.tsx`) sets `--e` on `[data-settle]` as the panel settles (desk only, phones stutter) and `data-in` when it has arrived; the type (`Words`) and screens (`.rise`) then come up. Styles are pure functions of those variables; see the "shots" block in `app/globals.css`.
+- `components/site/project-index.tsx`: the list of every project beside the "on my own time" heading, each name jumping to its shot (`#<brand>`). The page runs to about thirty phone screens, and this is the only way to see everything in it at once. It is a plain text list and stays one.
 - What each shot shows is picked in `content/scroll.ts`.
 - Then `experience-band`, `about-band` and the footer.
 
@@ -37,8 +38,8 @@ Other routes: `/work/[brand]`, one page per project in its own brand (wordmark, 
 
 FBI Basketball is his current job and leads. Blakey Breakthrough was client work. The rest are projects for his own leagues and questions: never present them as businesses.
 
-**Order and actions** (Lucas, 2026-11-16). The order is in `content/projects.ts`, with the reasons in the comment above the list: the job, then the four that make the analytics case, then the tools for his own fantasy play, then PhantomGM (unfinished, built with the FBI team), then Blakey (client work) into Experience. Every project ends on one of these, set by its `action` there and drawn by `components/site/project-action.tsx`:
-- **Free tool, linked**: GLUE Index, SHARPRFI, Fandex, Lineup Lab, Hitlist. Load the address signed out before adding or changing one.
+**Order and actions** (Lucas, 2026-11-16). The order is in `content/projects.ts`, with the reasons in the comment above the list: the job, then the four that make the analytics case, then the tools for his own fantasy play, then HoopIQ (a trivia game), then PhantomGM (unfinished, built with the FBI team), then Blakey (client work) into Experience. Every project ends on one of these, set by its `action` there and drawn by `components/site/project-action.tsx`:
+- **Free tool, linked**: GLUE Index, SHARPRFI, Fandex, Lineup Lab, Hitlist, HoopIQ. Load the address signed out before adding or changing one.
 - **Coming soon, no link**: Playcaller and PhantomGM.
 - **Email about a build**: TPDL (a platform for your own league) and Blakey (freelance work for a business or brand).
 - FBI links to its site from the chapter.

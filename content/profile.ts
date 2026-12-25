@@ -40,9 +40,11 @@ export const profile: Profile = {
   */
   about: [
     "I build sports analytics software: the models that turn box scores, betting lines and injury reports into a number, and the products that put that number in front of the people making the decision. I am in my final year of Applied Computer Science at Dalhousie, with coursework in the Faculty of Management.",
-    "Most of my work is at FBI Basketball, a fantasy basketball platform, where I lead product engineering and wrote the projection engine behind its rankings, tiers and trade calculator. Outside it I build my own: an NBA player index, a franchise index across nine leagues, betting models for baseball's first inning and hit props, a full platform for my dynasty league, and lineup and trade tools for fantasy football.",
+    "Most of my work is at FBI Basketball, a fantasy basketball platform, where I lead product engineering and wrote the projection engine behind its rankings, tiers and trade calculator. Outside it I build my own: an NBA player index, a franchise index across nine leagues, a hit prop board for baseball, a first-inning betting model with Francisco Nevarez, a full platform for my dynasty league, lineup and trade tools for fantasy football, and a daily NBA trivia game.",
     "I put as much work into the product as into the model. A probability is only useful once it is compared with the price on offer and put on the screen where the decision gets made. I show my method too, including where it is weak, so nobody has to take a number on trust.",
     "I work with AI agents every day, and a lot of what I ship is written with agents in the loop. The parts I spend my effort on are setting up the task, choosing the tools the agent gets, and reviewing what comes back before it ships.",
+    /* Added 2026-12-25, from the gauntlet skill he wrote and the logs of its December runs. */
+    "For the big jobs I wrote a process that runs unattended for hours. Agents map a whole project, question the decisions in it, and build the changes worth making. Each change is judged against the version before it, by tests or by separate agents who are not told which version is new, and what does not win is dropped. In December 2026 it went through GLUE Index, Fandex, Playcaller and Lineup Lab.",
   ],
 
   /*
@@ -78,11 +80,11 @@ export const profile: Profile = {
   /* Sits between the job and the projects, and says plainly what the projects are. */
   projectsLede: {
     headline: "And the things I build on my own time",
-    body: "Player metrics, betting models and fantasy tools, built for my own leagues and my own questions. Each one has a page with its screens, its features and its math.",
+    body: "Player metrics, betting models, fantasy tools and a daily trivia game, built for my own leagues and my own questions. The last two are different: PhantomGM is a team project at FBI, and Blakey Breakthrough was built for a client. Each one has a page with its screens, its features and its math.",
   },
   /* Opens the Experience section on the home page, beside the list of roles. */
   experienceLede:
-    "Product engineering at FBI Basketball now, two co-op terms in technology and finance operations at RBC before it, and a company of my own before that. Applied Computer Science at Dalhousie, graduating 2027.",
+    "Product engineering at FBI Basketball now, two co-op terms in technology and finance operations at RBC, and a company of my own before that. Applied Computer Science at Dalhousie, graduating 2027.",
   facts: [
     { label: "Working at", value: "FBI Basketball" },
     { label: "School", value: "Dalhousie University" },

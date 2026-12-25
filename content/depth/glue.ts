@@ -1,13 +1,12 @@
 import type { ProjectDepth } from "../types";
 
 /*
-  GLUE Index, written from its committed code (through 4ff07e5) and the live
-  site on 2026-11-11: app/ (the night, season, stars, value, careers, player
-  and method pages), components/ (Lead, Ledger, Strip, BoardTable, ValueTable,
-  CareerTable, SeasonHead, Pickers, NavProgress, Page, CountUp, useLazyRows),
-  lib/formula.ts, scripts/fetch.ts, scripts/build-data.ts, scripts/lib/pbp.ts,
-  scripts/lib/salaries.ts and .github/workflows/nightly.yml. Every number below
-  is a constant in that code or a figure printed on the live site.
+  GLUE Index, written from its committed code at version 1.1 and the live site
+  on 2026-12-25: app/ (the night, season, stars, value, careers, team, player,
+  compare and method pages, the feed and the preview pictures), components/,
+  lib/formula.ts, lib/compare.ts, lib/verdict.ts, proxy.ts, scripts/ (fetch,
+  build-data, the check scripts and lib/) and .github/workflows/. Every number
+  below is a constant in that code or a figure printed on the live site.
 */
 export const depth: ProjectDepth = {
   features: [
@@ -23,21 +22,39 @@ export const depth: ProjectDepth = {
         {
           name: "The leader's card",
           detail:
-            "The top player of the night gets a card with his name under a highlighter stroke, his team and opponent, minutes and box score line, his GLUE in large figures and his full ledger. The figure counts up from zero when the page is reached through a link.",
+            "The top player of the night stands over his own card: his photo, his name under a highlighter stroke, his GLUE in large figures, his minutes and box score line, and his full ledger.",
+        },
+        {
+          name: "A sentence for every night",
+          detail:
+            "The site writes who led, by how much and what did it, then how unusual the score was. Derrick White's +10.01 on December 23, 2026 reads: rare, only 21 of 27,421 player-games since October 2025 got that high.",
         },
         {
           name: "Next nine and bottom three",
           detail:
-            "Ranks two to ten are listed beside the card, and the last three of the night under them when the night has more than thirteen qualified players. Each row carries a small bar of what hurt and what helped, all on one scale.",
+            "Ranks two to ten are listed beside the card with their faces, and the last three of the night under them when the night has more than thirteen qualified players. Each row carries a small bar of what hurt and what helped, all on one scale.",
         },
         {
           name: "Final scores",
-          detail: "A strip of the night's results sits under the date, with the winner of each game in ink and the loser greyed.",
+          detail: "A strip of the night's results sits under the date, with the winner of each game in ink and the loser greyed. Pressing a game filters the slate to its players.",
         },
         {
           name: "Full slate table",
           detail:
-            "Every player who reached 15 minutes, with minutes, GLUE and all fourteen raw counts. Any column sorts, the search box matches a name or a team abbreviation, and zero counts are dimmed so the events stand out. Rows are added 40 at a time as the reader nears the end of them.",
+            "Every player who reached 15 minutes, with minutes, GLUE and all fourteen raw counts. Any column sorts, the search box matches a name or a team abbreviation, and zero counts are dimmed so the events stand out. Rows are added 40 at a time as the reader nears the end of them. On a phone the board becomes one list: the leaders, a button for everyone, and the last three.",
+        },
+        {
+          name: "Today's games",
+          detail: "The home page lists the games coming up with tip times, and beside each team the player who leads it in GLUE this season.",
+        },
+        {
+          name: "Last 10 games",
+          detail:
+            "On a morning after no games, the home page also ranks the ten best averages over each player's last ten scored games, with a bar per game. It is presented as what happened: a replay of 2025-26 found the full season predicts the next ten games better.",
+        },
+        {
+          name: "A night still coming in",
+          detail: "A night is published while games are still to come. The page counts how many are in, names the ones that are not, and says the leader can change.",
         },
         {
           name: "Date picker",
@@ -63,6 +80,11 @@ export const depth: ProjectDepth = {
           name: "Subtotals and a total",
           detail:
             "The credits and debits headings carry the sum of their rows, and a double rule closes the column with the GLUE total. The fourteen contributions add up to the score.",
+        },
+        {
+          name: "Opens in place",
+          detail:
+            "Any score on a board opens that player's ledger under his row. The open ledger is in the address, so it can be shared, and Back closes it.",
         },
         {
           name: "Debits can help",
@@ -155,7 +177,7 @@ export const depth: ProjectDepth = {
         },
         {
           name: "Search and paging",
-          detail: "Search filters by name. The table renders 40 rows at first and adds more as the reader scrolls toward the end, with a line that says how many are showing.",
+          detail: "Search filters by name, with or without accents. The table shows 40 rows at first and a Show more button adds the next.",
         },
       ],
     },
@@ -164,31 +186,100 @@ export const depth: ProjectDepth = {
       summary: "One page for every player who appears in any scored season or night.",
       items: [
         {
-          name: "Four headline figures",
+          name: "The answer first",
           detail:
-            "Career GLUE with its rank among all careers, the per-season average, the best season, and the current season with its rank and an in-progress note. Negative figures are set in red, and the line under the name gives this season's salary and the deal's average annual value when a contract is listed.",
+            "The page opens on his photo, his score, and a sentence with his rank, what helps him most and what hurts him most. A bar under it shows where he sits between last and first, with the league's average marked.",
         },
         {
-          name: "GLUE by season",
-          detail:
-            "A bar per qualified season, up for above average and down for below, each linked to that season's board. The season in progress is hatched.",
+          name: "Not enough minutes yet",
+          detail: "A player short of the bar this season leads with his latest night, and the page says how many of the minutes he has played.",
         },
         {
           name: "A season's ledger",
           detail: "The current season's ledger sits beside the chart, or the most recent season's when the player is not active.",
         },
         {
-          name: "Season by season",
-          detail: "A table of every qualified season with team, games, minutes, GLUE, rank among qualified players and all fourteen counts.",
-        },
-        {
-          name: "Best and latest nights",
+          name: "GLUE by season",
           detail:
-            "Two lists of eight single games, the highest scores and the most recent, each with the opponent, minutes, rank on the night and a link to that night.",
+            "A bar per qualified season, up for above average and down for below, each linked to that season's board. The best season is highlighted, the season in progress is hatched, and career GLUE and its rank stand above.",
         },
         {
-          name: "Players without a qualified season",
-          detail: "A player who has only single games still gets a page. It says no season qualifies yet and lists his nights.",
+          name: "Closest profiles",
+          detail:
+            "Up to three players from the same season whose fourteen contributions are nearest to his, each a link into a comparison. Past a set distance the page says there is no close match.",
+        },
+        {
+          name: "Season by season",
+          detail:
+            "A table of every qualified season with team, games, minutes, GLUE, rank and all fourteen counts, with this season's salary and the deal's average annual value when a contract is listed. On a phone each season opens its own line.",
+        },
+        {
+          name: "Last ten, game log and best nights",
+          detail: "Ten bars for his last ten games, then every scored game with opponent, minutes and rank, and a list of his best nights.",
+        },
+      ],
+    },
+    {
+      title: "Teams",
+      summary: "A page for each of the thirty teams, and one that lists the best glue guy on every team.",
+      items: [
+        {
+          name: "The roster by GLUE",
+          detail: "Every qualified player on the team with his league rank, his hurt and helped strip, and how many games he was the team's best in.",
+        },
+        {
+          name: "Last game and recent bests",
+          detail: "The team's last final score with its players ranked on that night, then the team's best score in each recent game.",
+        },
+        {
+          name: "Linked from everywhere",
+          detail: "Team names on the player pages lead to the team page.",
+        },
+      ],
+    },
+    {
+      title: "Compare",
+      summary: "Two players side by side, with the gap between them accounted for.",
+      items: [
+        {
+          name: "A bridge that adds up",
+          detail:
+            "The comparison starts at one player's score, moves by what each column is worth and lands on the other's. It is computed in hundredths, so the rows on screen add up to the gap on screen.",
+        },
+        {
+          name: "The result in words",
+          detail: "A sentence names who is ahead and by how much, which columns make most of the gap, and what the other player wins back.",
+        },
+        {
+          name: "Any two seasons",
+          detail: "Each side has its own season, so a player can be compared with himself in another year. The page notes that each score is relative to its own season.",
+        },
+        {
+          name: "An address for every pair",
+          detail: "Each finished comparison has its own address, title and preview picture.",
+        },
+      ],
+    },
+    {
+      title: "Search and sharing",
+      items: [
+        {
+          name: "Find anyone from any page",
+          detail:
+            "The header button, the phone's Search tab or the / key opens a search over every scored player and team. It ignores accents, moves with the arrow keys and remembers recent picks.",
+        },
+        {
+          name: "Share the picture",
+          detail:
+            "Share sends a tall card of the score through the phone's share sheet. On a desk the same control copies the link or the image.",
+        },
+        {
+          name: "Previews that say the score",
+          detail: "Nights, players, teams, seasons, comparisons and single scorecards each draw their own link preview, with the player's photo.",
+        },
+        {
+          name: "On a phone",
+          detail: "The site has a tab bar on phones, home screen icons and an app manifest, and its tables fold to the columns that fit.",
         },
       ],
     },
@@ -199,7 +290,21 @@ export const depth: ProjectDepth = {
         {
           name: "The name is the formula",
           detail:
-            "The page opens by spelling out Gritty, Low-Usage, Errorless and saying the three words are the three parts of the calculation: seven kinds of event that win a possession or points, a penalty on the share of possessions a player finishes, and six kinds of event that hand possessions or points back, each one a deduction.",
+            "The page opens by spelling out Gritty, Low-Usage, Errorless as the three parts of the calculation: seven kinds of play that win a possession or points, a penalty on the share of possessions a player finishes, and six kinds of mistake. A one-minute version follows, worked through on last season's leader.",
+        },
+        {
+          name: "Does it hold up?",
+          detail:
+            "The page tests the index in public: how well a season repeats, how little one night proves, how often the side with more GLUE wins, and how much the ranking moves when the weights do. It also says a margin of error was tried and failed its test, so none is shown.",
+        },
+        {
+          name: "Against the Hustle Award",
+          detail:
+            "Every winner of the NBA Hustle Award since 2016-17 is listed with his GLUE rank that season. Six of the ten were in the top 25 and the other four were 77th or lower, and all ten are printed.",
+        },
+        {
+          name: "What changed",
+          detail: "Version 1.1 is written up on the page: charges count again, drawn and committed, and every season from 2010-11 and every night was scored again.",
         },
         {
           name: "The equations",
@@ -246,6 +351,10 @@ export const depth: ProjectDepth = {
           detail: "/data/glue-YYYY-MM-DD.json returns any scored night and /data/season-YYYY-YY.json any season board, in the same shape the pages are built from.",
         },
         {
+          name: "A feed",
+          detail: "/feed.xml is an Atom feed of the last thirty complete nights, each with its sentence and top five.",
+        },
+        {
           name: "Source and scope stated",
           detail: "The footer of every page credits pbpstats.com, says the index covers the regular season only, and states that the site is not affiliated with the NBA.",
         },
@@ -255,9 +364,19 @@ export const depth: ProjectDepth = {
 
   engineering: [
     {
-      name: "A nightly GitHub Actions pipeline",
+      name: "A job that waits for the last game",
       detail:
-        "A workflow is scheduled for 09:15 UTC, after the West Coast games end, and can also be started by hand. It pulls the new nights, refreshes the current season's totals and the contracts table, scores everything as a check, and commits the raw data. The push triggers a Vercel build.",
+        "GitHub starts scheduled runs hours late, so the workflow is scheduled every hour and a run with nothing to do ends in seconds. Between midnight and 9:30am Eastern it stays on and looks again every 15 minutes until last night is complete. Each step publishes before the next one can fail, and pushing the raw data triggers a Vercel build.",
+    },
+    {
+      name: "Two sources for one slate",
+      detail:
+        "pbpstats sometimes lists a game late, so ESPN's scoreboard is asked first which games were played. A game counts once both teams have rows and their players' points add up to the final score. Until then it is named as missing.",
+    },
+    {
+      name: "Never publish a bad pull",
+      detail:
+        "A pull that would lose a stored game or player is refused, season totals that fall behind the stored nights are refused, and new data that does not score is dropped before it is pushed. A game that is only late does not fail the run.",
     },
     {
       name: "pbpstats for every count",
@@ -270,13 +389,34 @@ export const depth: ProjectDepth = {
         "The repo stores only what pbpstats returned, one file per night and one per season. Scores are computed from those files on every build, so a change to the formula needs no re-fetch.",
     },
     {
+      name: "Raw fields kept beyond the formula",
+      detail:
+        "The stored files keep pbpstats' own columns, including some the formula does not use, so a formula change needs no new pull. A file in the old format, without charges, is refused by the build and pulled again.",
+    },
+    {
       name: "Stat corrections",
-      detail: "Each nightly run pulls the two most recent game dates whether or not they are stored, so a correction made after the first pull replaces the stored file.",
+      detail:
+        "After a new night, the two before it are pulled again. The run also compares the whole season with the published schedule and repairs any night that is missing, partial or different.",
     },
     {
       name: "Resumable backfill with retries",
       detail:
-        "A backfill command walks a season's game dates and skips any date already on disk, so it can be stopped and restarted. Flags start it from the last date or from the middle, so several workers can run at once. It waits 1.5 seconds between dates, and each request gets up to six attempts with a wait that starts at two seconds and doubles.",
+        "One command repairs or backfills any night of a season and can be stopped and restarted. Each request gets up to six attempts with a wait that starts at two seconds and doubles.",
+    },
+    {
+      name: "Sentences checked against the data",
+      detail:
+        "The sentences are written from the numbers by plain functions, with no language model. A separate script reads each finished one back and derives every figure in it again from the scored nights, without using the code that wrote it.",
+    },
+    {
+      name: "Evidence computed at build",
+      detail:
+        "The statistics on the method page are recomputed with every build from the same data as the boards, with a seeded generator so two builds of the same data print the same numbers. Rank ranges are published only if their backtest covers between 75% and 85% of ranks. It did not, so the page leaves them out.",
+    },
+    {
+      name: "Tests against made-up sources",
+      detail:
+        "The nightly job is tested against fake versions of its sources: late games, half-finished box scores, an empty answer, a renamed field, a clock change. Every pull request runs those tests with the data build, the types and the linter.",
     },
     {
       name: "One formula file",
@@ -291,12 +431,12 @@ export const depth: ProjectDepth = {
     {
       name: "Choices inside the components",
       detail:
-        "Only blocks the defence recovers count, only live-ball turnovers are penalised, and bad fouls are shooting fouls plus non-shooting penalty fouls that are not take fouls. Loose ball fouls drawn is held to 0.4 because it tracks offensive rebounding at r = 0.78. Every count is a raw total, and usage rate is the one rate, weighted 1.1 against so high-minute stars cannot win on volume.",
+        "Offensive fouls, drawn and committed, include charges. Only blocks the defense recovers count, only live-ball turnovers are penalized, and bad fouls are shooting fouls plus non-shooting penalty fouls that are not take fouls. Loose ball fouls drawn is held to 0.4 because it tracks offensive rebounding at r = 0.78. Every count is a raw total, and usage rate is the one rate, weighted 1.1 against so high-minute stars cannot win on volume.",
     },
     {
       name: "Z-scores with a sample deviation",
       detail:
-        "Each component is standardised against its pool with the sample standard deviation, multiplied by its weight and summed. A component with no spread in the pool contributes zero, contributions are stored to three decimals and the score to two.",
+        "Each component is standardized against its pool with the sample standard deviation, multiplied by its weight and summed. A component with no spread in the pool contributes zero, contributions are stored to three decimals and the score to two.",
     },
     {
       name: "Scoring a single game against the season to date",
@@ -316,7 +456,7 @@ export const depth: ProjectDepth = {
     {
       name: "Contracts from Basketball Reference",
       detail:
-        "Salaries come from one page, Basketball Reference's contracts table, parsed for each player's salary this season and the average over the listed years of his deal. The pull is best-effort: a failed request, a missing season column or fewer than 300 parsed contracts leaves the last good file in place and never fails the nightly run. Contracts are joined to pbpstats players by a normalised name: accents, punctuation, hyphens and suffixes such as Jr. are removed and case is ignored. The build logs how many qualified players matched, and a player with no match is left without a salary.",
+        "Salaries come from one page, Basketball Reference's contracts table, parsed for each player's salary this season and the average over the listed years of his deal. The pull is best-effort: a failed request, a missing season column or fewer than 300 parsed contracts leaves the last good file in place and never fails the run. Contracts are joined to pbpstats players by a normalised name: accents, punctuation, hyphens and suffixes such as Jr. are removed and case is ignored. The build logs how many qualified players matched, and a player with no match is left without a salary.",
     },
     {
       name: "Stars and value without rescoring",
@@ -326,12 +466,12 @@ export const depth: ProjectDepth = {
     {
       name: "Navigation that answers the click",
       detail:
-        "A line along the bottom of the header starts when a navigation is requested and completes when the new path commits. Pages crossfade with React view transitions and slide in the direction of the arrow when stepping a night or a season, sections arrive in a short stagger, a skeleton in the shape of a board shows for slow loads, and long tables render 40 rows at a time behind an intersection observer. All of it is switched off under reduced motion.",
+        "A line along the bottom of the header starts when a navigation is requested and completes when the new path commits. Pages crossfade with React view transitions and slide in the direction of the arrow when stepping a night or a season, sections arrive in a short stagger, and long tables render 40 rows at a time behind an intersection observer. All of it is switched off under reduced motion.",
     },
     {
-      name: "Static generation and public JSON",
+      name: "Static pages, with pairs drawn on request",
       detail:
-        "The build step writes scored JSON for every night, season, player and the career table, and every page is generated from those files at build time with no runtime data layer. The same step writes the night and season boards to the public folder, which is the JSON the site serves. The pipeline scripts are TypeScript run directly by Node 24.",
+        "The build writes scored JSON for every night, season, team, player and the career table, and those pages are generated from it with no database. Comparisons and single scorecards are drawn the first time someone opens one and then kept. An address with no score behind it is answered with a real 404. The night and season boards are also the public JSON the site serves.",
     },
   ],
 };

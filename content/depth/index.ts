@@ -1,6 +1,7 @@
 import type { Brand, ProjectDepth } from "../types";
 import { depth as blakey } from "./blakey";
 import { depth as hitlist } from "./hitlist";
+import { depth as hoopiq } from "./hoopiq";
 import { depth as fandex } from "./fandex";
 import { depth as fbi } from "./fbi";
 import { depth as glue } from "./glue";
@@ -21,5 +22,6 @@ export const DEPTH: Record<Brand, ProjectDepth> = {
   "lineup-lab": lineupLab,
   sharprfi,
   hitlist,
+  hoopiq,
   blakey,
 };

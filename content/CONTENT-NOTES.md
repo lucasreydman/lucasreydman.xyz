@@ -1,5 +1,32 @@
 # Content notes
 
+## Everything brought up to its product (2026-12-25)
+
+Lucas: "bringing things in and just general improvements to the site and
+upkeep". The product repos had moved a long way since 2026-11-17, several of
+them through a gauntlet run, so every page was reread against its repo.
+
+- **Fandex** has a new look (Horseshoe Stadium, Gabarito) and a new score: the
+  number is now the share of fans who had it worse. 210 franchises, four of
+  them inactive. The sample data is the engine's own output.
+- **Lineup Lab** has a new brand (Night Game, Figtree and Barlow Condensed) and
+  a new subject: the week's moves in order. The trade lab is one part of it.
+- **GLUE Index** is at version 1.1. Still fourteen components: charges went
+  into the two offensive foul columns. Seasons go back to 2005-06, but nights
+  only to October 2025. The site said nights did too, which was wrong.
+- **FBI**: the dynasty boards come from a second engine since 2026-12-15, so
+  the note below that calls them editorial is out of date. Start / Sit is live
+  to members. Season cards are $9, $9 and $15. ADP is archived.
+- **PhantomGM** is still admin-only. The page says a Yahoo version is in
+  private testing and leaves out how it signs in.
+- **HoopIQ** is new (`content/hoopiq-study.ts`). Unofficial fan project, no
+  team logos. Friend challenges and the leaderboard need its Supabase project,
+  which pauses after a week without use.
+- **Left off on purpose**: The Modern NBA (Lucas keeps it apart from FBI), and
+  FBI Studio, Lloyd and Free Square, which he has not asked to show.
+- The About text describes the unattended agent process he wrote. It is from
+  the gauntlet skill and the logs of its December runs.
+
 ## Order, and something to do under every project (2026-11-16)
 
 Lucas: "all should have CTA or coming soon or link to free tool".

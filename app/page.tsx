@@ -4,6 +4,7 @@ import { AboutBand } from "@/components/site/about-band";
 import { ExperienceBand } from "@/components/site/experience-band";
 import { FbiChapter } from "@/components/site/fbi-chapter";
 import { Hero } from "@/components/site/hero";
+import { ProjectIndex } from "@/components/site/project-index";
 import { ProjectShot } from "@/components/site/project-shot";
 import { SiteFooter } from "@/components/site/site-footer";
 import { SiteNav } from "@/components/site/site-nav";
@@ -24,13 +25,16 @@ export default function Home() {
       <Hero />
       <FbiChapter />
 
-      <Shot id="projects" className="mx-auto w-full max-w-[1440px] px-4 pb-12 pt-24 sm:px-6 sm:pb-16 sm:pt-32">
-        <h2 className="max-w-[18ch] font-display text-[32px] font-bold leading-[1.05] tracking-[-0.02em] text-ink sm:text-[52px]">
-          <Words text={profile.projectsLede.headline} />
-        </h2>
-        <p className="rise mt-5 max-w-[52ch] font-sans text-[17px] leading-7 text-secondary" style={{ ["--d" as string]: 300 }}>
-          {profile.projectsLede.body}
-        </p>
+      <Shot id="projects" className="mx-auto grid w-full max-w-[1440px] gap-x-16 gap-y-12 px-4 pb-12 pt-24 sm:px-6 sm:pb-16 sm:pt-32 lg:grid-cols-[minmax(0,6fr)_minmax(0,6fr)]">
+        <div>
+          <h2 className="max-w-[18ch] font-display text-[32px] font-bold leading-[1.05] tracking-[-0.02em] text-ink sm:text-[52px]">
+            <Words text={profile.projectsLede.headline} />
+          </h2>
+          <p className="rise mt-5 max-w-[52ch] font-sans text-[17px] leading-7 text-secondary" style={{ ["--d" as string]: 300 }}>
+            {profile.projectsLede.body}
+          </p>
+        </div>
+        <ProjectIndex projects={rest} />
       </Shot>
 
       {rest.map((project, i) => (

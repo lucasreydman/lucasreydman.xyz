@@ -6,7 +6,7 @@ import "./playcaller.css";
 
 /*
   Playcaller, rebuilt from playcaller's own screens (src/app/(app) and
-  src/components/cards.tsx, bits.tsx, AutoClock.tsx, Shell.tsx).
+  src/components/cards.tsx, StatusCard.tsx, bits.tsx, AutoClock.tsx, Shell.tsx).
 
   Colours and type come from its src/app/globals.css: an ink-black field,
   chalk type, signal orange for the one call that matters, volt for points won.
@@ -20,7 +20,8 @@ import "./playcaller.css";
 
   The players are real and the figures are sample projections. The leagues and
   the teams in them are invented. It is Tuesday 9:41 AM of week 10, so every
-  unrostered player is on waivers until the Wednesday 3:00 AM run.
+  unrostered player is on waivers until the Wednesday 3:00 AM run. The Home
+  screen is the same week on Sunday morning.
 */
 
 const px = (n: number) => `calc(var(--px) * ${n})`;
@@ -298,23 +299,52 @@ function Dock({ active, badge }: { active: (typeof TABS)[number]["label"]; badge
   );
 }
 
+/* ─── what a move is worth (src/engine/winChance.ts, cards.tsx `Worth`) ──── */
+
+/** The chance of winning the week: a normal curve on the gap between the two projections, with a spread fitted to
+ *  finished weeks. Both totals here are before kickoff, so no part of the spread has been played off. */
+function winChance(my: number, opp: number) {
+  const sd = 1.18 * Math.max(12, 0.17 * ((my + opp) / 2) * Math.SQRT2);
+  const z = (my - opp) / sd;
+  const t = 1 / (1 + 0.2316419 * Math.abs(z));
+  const d = 0.3989423 * Math.exp((-z * z) / 2);
+  const p = d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274))));
+  return Math.min(0.99, Math.max(0.01, Math.round((z > 0 ? 1 - p : p) * 100) / 100));
+}
+
+/** Win chance first when the move changes it by a point or more, otherwise the lineup points alone. */
+function Worth({ l, gain }: { l: League; gain: number }) {
+  const win = Math.round((winChance(l.me + gain, l.opp) - winChance(l.me, l.opp)) * 100);
+  const byWin = win >= 1 && gain >= 1;
+  return (
+    <span className="flex-none text-right">
+      <span className={cn(NUM, "block t-22 leading-none text-[#c8f531]")}>{byWin ? `+${win}%` : `+${fmt1(gain)}`}</span>
+      <span className="mt-1 block t-10 leading-tight text-muted">
+        {byWin ? (
+          <>
+            to win
+            <br />+{fmt1(gain)} pts
+          </>
+        ) : (
+          "pts"
+        )}
+      </span>
+    </span>
+  );
+}
+
 /* ─── Moves ───────────────────────────────────────────────────────────────── */
+
+/* On a 390 point phone the card's radius is 27 and its padding 16, so what sits inside takes 11. */
+const CARD_R = 27;
+const INNER_R = CARD_R - 16;
 
 type AutoRow = { league: League; what: string; gain?: number };
 
 /* One row per league, as AutoRow writes them. A lineup with the same players in a better order reads "Reorder by kickoff". */
-const AUTO: AutoRow[] = [
-  { league: LEAGUES.scaries, what: "Start Jaylen Warren", gain: 2.3 },
-  { league: LEAGUES.basement, what: "Start Jake Ferguson", gain: 1.8 },
-  { league: LEAGUES.fourth, what: "Reorder by kickoff" },
-];
-
 const ALL = Object.values(LEAGUES);
 const AUTO_COUNT = ALL.reduce((t, l) => t + l.autos, 0);
 const PICK_COUNT = ALL.reduce((t, l) => t + l.picks, 0);
-/** Claims already filed and waiting for the run. */
-const PENDING = 2;
-
 /** AutoClock's ring: it fills toward the next run. 9:41:36 on an hourly day is 41.6 of 60 minutes. */
 function Ring({ frac }: { frac: number }) {
   const r = 7;
@@ -327,94 +357,203 @@ function Ring({ frac }: { frac: number }) {
   );
 }
 
-function Counter({ n, label, tone }: { n: number; label: string; tone: string }) {
+const LOOK = {
+  ok: { icon: "check", color: "#c8f531" },
+  todo: { icon: "call", color: "#ffb224" },
+} as const;
+
+function HomeHead() {
   return (
-    <div>
-      <div className={cn(NUM, "t-36 leading-none", tone)}>{n}</div>
-      <div className="mt-1 t-10 font-bold uppercase tracking-[0.1em] text-muted">{label}</div>
+    <div className="flex items-center justify-between px-4 pb-1 pt-3">
+      <span className="flex items-center gap-2">
+        <Mark size={30} />
+        <span className={cn(DISPLAY, "t-22 tracking-[0.025em]")}>Playcaller</span>
+      </span>
+      <span className="flex items-center gap-1.5">
+        <Chip>Week 10</Chip>
+        <span className="pc-glass flex h-8.5 w-8.5 items-center justify-center r-17">
+          <Icon name="refresh" size={18} />
+        </span>
+        <span className="flex h-8 w-8 items-center justify-center r-16 bg-[#242830] t-13 font-extrabold leading-none text-muted">L</span>
+      </span>
     </div>
   );
 }
 
-/** The home screen: what will run by itself, what is waiting on a choice, and when auto lineups runs next. */
+/** StatusCard.tsx: does anything need you, and when auto lineups runs next. */
+function StatusCard({ tone, title, sub, ring, next, schedule }: { tone: keyof typeof LOOK; title: string; sub: string; ring: number; next: string; schedule: string[] }) {
+  const { icon, color } = LOOK[tone];
+  return (
+    <div className="pc-card mx-4 mt-3 r-27 p-4" style={{ borderColor: `color-mix(in srgb, ${color} 38%, #24282e)` }}>
+      <div className="flex items-start gap-3">
+        <span className="flex h-11 w-11 flex-none items-center justify-center r-22" style={{ color, background: `color-mix(in srgb, ${color} 14%, transparent)` }}>
+          <Icon name={icon} size={24} stroke={2.6} />
+        </span>
+        <div className="min-w-0 flex-1">
+          <h3 className={cn(DISPLAY, "whitespace-nowrap pt-1.5 t-30")}>{title}</h3>
+          <p className="mt-1.5 text-balance t-14 leading-snug text-secondary">{sub}</p>
+        </div>
+      </div>
+      <div className="mb-3 mt-4 h-px bg-line" />
+      <div className="flex items-center gap-2">
+        <span className="flex min-w-0 items-start gap-2 t-12.5">
+          <Ring frac={ring} />
+          <span className="min-w-0 leading-snug">
+            <span className="block">
+              <span className="whitespace-nowrap font-semibold text-secondary">Auto lineups on</span>
+              <span className="text-muted">,</span> <span className="whitespace-nowrap tabular-nums text-muted">next run in {next}</span>
+            </span>
+            <span className="mt-0.5 block t-12 text-muted">
+              {schedule.map((x, i) => (
+                <span key={x}>
+                  {i ? ", " : ""}
+                  <span className="whitespace-nowrap">{x}</span>
+                </span>
+              ))}
+            </span>
+          </span>
+        </span>
+        <Icon name="chevron" size={14} className="ml-auto text-muted" />
+      </div>
+    </div>
+  );
+}
+
+/** One line of what does not need you (page.tsx, `Fold`). */
+function FoldRow({ icon, tone = "text-muted", title, sub, right, open }: { icon: string; tone?: string; title: string; sub: string; right?: ReactNode; open?: boolean }) {
+  return (
+    <div className="flex items-center gap-3 px-4 py-3.5">
+      <Icon name={icon} size={20} className={tone} />
+      <span className="min-w-0 flex-1">
+        <span className="block t-15 font-semibold leading-snug">{title}</span>
+        <span className="block t-12 leading-snug text-muted">{sub}</span>
+      </span>
+      {right}
+      <Icon name="chevron" size={16} className={cn("text-muted", open && "rotate-90")} />
+    </div>
+  );
+}
+
+const plural = (n: number, one: string) => `${n} ${n === 1 ? one : `${one}s`}`;
+
+/** The home screen on a Tuesday: seven moves worth a look, and the first of them. */
 export function PlaycallerMoves() {
   return (
     <Surface
       w={446}
       brand="playcaller"
-      label={`Playcaller Moves screen for week 10: ${AUTO_COUNT} automatic moves, ${PICK_COUNT} suggested, ${PENDING} claims pending, auto lineups on, and the automatic list with the points each lineup change gains.`}
+      label={`Playcaller home screen on the Tuesday of week 10: ${PICK_COUNT} moves to look at, all optional, ${AUTO_COUNT} lineup updates that will run by themselves, and the first suggested move, a claim for ${CLAIM.add.name}.`}
       className="pc-ground"
     >
       <div className="h-164 px-5 pt-6">
         <PcPhone>
           <PcStatusBar />
-          <div className="flex items-center justify-between px-4 pb-1 pt-3">
-            <span className="flex items-center gap-2">
-              <Mark size={30} />
-              <span className={cn(DISPLAY, "t-22 tracking-[0.025em]")}>Playcaller</span>
-            </span>
-            <span className="flex items-center gap-1.5">
-              <Chip>Week 10</Chip>
-              <span className="pc-glass flex h-8.5 w-8.5 items-center justify-center r-17">
-                <Icon name="refresh" size={18} />
-              </span>
-              <span className="flex h-8 w-8 items-center justify-center r-16 bg-[#242830] t-13 font-extrabold leading-none text-muted">L</span>
-            </span>
-          </div>
-
-          {/* where things stand */}
-          <div className="pc-card mx-4 mt-3 r-27 p-4">
-            <div className="grid grid-cols-3 gap-2">
-              <Counter n={AUTO_COUNT} label="Automatic" tone="text-accent" />
-              <Counter n={PICK_COUNT} label="Suggested" tone="text-[#ffb224]" />
-              <Counter n={PENDING} label="Claims" tone="text-[#a98bff]" />
-            </div>
-            <div className="my-3 h-px bg-line" />
-            <div className="t-12.5 leading-relaxed text-muted">
-              <div>{ALL.length} leagues, updated just now</div>
-              <div>Next waivers Wed 3:00 AM (in 17h)</div>
-            </div>
-            <div className="mt-2.5 flex items-center gap-2">
-              <span className="flex min-w-0 items-start gap-2 t-12.5">
-                <Ring frac={41.6 / 60} />
-                <span className="min-w-0 leading-snug">
-                  <span className="block">
-                    <span className="whitespace-nowrap font-semibold text-secondary">Auto lineups on</span>
-                    <span className="text-muted">,</span> <span className="whitespace-nowrap tabular-nums text-muted">next run in 18:24</span>
-                  </span>
-                  <span className="mt-0.5 block t-12 text-muted">Hourly today, every 15 min from Thu</span>
-                </span>
-              </span>
-              <Icon name="chevron" size={14} className="ml-auto text-muted" />
-            </div>
-          </div>
-
-          {/* what runs by itself */}
+          <HomeHead />
+          <StatusCard
+            tone="todo"
+            title={`${PICK_COUNT} moves to look at`}
+            sub={`All optional. ${plural(AUTO_COUNT, "lineup update")} will run by themselves.`}
+            ring={41.6 / 60}
+            next="18:24"
+            schedule={["Hourly today", "every 15 min from Thu"]}
+          />
           <div className="mt-6 pb-24">
             <div className="mb-3 flex items-end gap-3 px-4">
               <div className="min-w-0 flex-1">
-                <h3 className={cn(DISPLAY, "t-24")}>Automatic</h3>
-                <p className="mt-1 text-balance t-12 leading-snug text-muted">Lineups and IR moves that cost nobody. Auto lineups runs these on its own; you can run them now.</p>
+                <h3 className={cn(DISPLAY, "t-24")}>Suggested moves</h3>
+                <p className="mt-1 text-balance t-12 leading-snug text-muted">Nothing runs until you select it. Open one to see why, or change the drop or bid.</p>
               </div>
-              <span className="pc-signal flex h-8.5 flex-none items-center gap-2 whitespace-nowrap r-17 px-3.5 t-13.5 font-bold tracking-[0.01em]">
-                <Icon name="bolt" size={15} />
-                Run {AUTO_COUNT}
-              </span>
+              <span className="flex h-8.5 flex-none items-center whitespace-nowrap px-1 t-13 font-bold text-muted">Select these 3</span>
             </div>
-            <div className="pc-card mx-4 r-27">
-              {AUTO.map((row, i) => (
-                <div key={row.league.name} className={cn("flex items-center gap-3 px-4 py-3", i > 0 && "border-t border-line")}>
+            <div className="pc-card mx-4 r-27 px-4 py-3.5">
+              <MoveHead r={INNER_R} />
+            </div>
+          </div>
+        </PcPhone>
+      </div>
+    </Surface>
+  );
+}
+
+/* ─── Home on a Sunday morning ────────────────────────────────────────────── */
+
+const SUNDAY: AutoRow[] = [
+  { league: LEAGUES.pylon, what: "Start Dalton Kincaid", gain: 2.9 },
+  { league: LEAGUES.scaries, what: "Start Jaylen Warren", gain: 2.3 },
+  { league: LEAGUES.fourth, what: "Reorder by kickoff" },
+];
+/** The change under the first row: who starts, who he replaces and what it adds. */
+const SWAP = { slot: "TE", name: "Dalton Kincaid", espn: 4385690, over: "Zach Ertz" };
+/* The write-up runs twenty-six leagues. Seven are drawn here; the other nineteen need nothing this week, and he is ahead in eleven of them. */
+const LEAGUE_COUNT = 26;
+const FAVORED = ALL.filter((l) => winChance(l.me, l.opp) > 0.5).length + 11;
+
+/** The same screen on a game day with nothing to decide: what runs by itself, and what each change does to the odds. */
+export function PlaycallerHome() {
+  const gain = SUNDAY.reduce((t, x) => t + (x.gain ?? 0), 0);
+  return (
+    <Surface
+      w={446}
+      brand="playcaller"
+      label={`Playcaller home screen on a Sunday morning: nothing needs you, ${SUNDAY.length} lineup updates will run by themselves, and each one is listed with what it adds to the chance of winning that league's matchup.`}
+      className="pc-ground"
+    >
+      <div className="h-182 px-5 pt-6">
+        <PcPhone>
+          <PcStatusBar />
+          <HomeHead />
+          <StatusCard
+            tone="ok"
+            title="Nothing needs you"
+            sub={`No pickup is worth making. ${plural(SUNDAY.length, "lineup update")} will run by themselves.`}
+            ring={11.6 / 15}
+            next="3:24"
+            schedule={["Game day: every 15 min", "and 5 min before kickoffs"]}
+          />
+          <div className="pc-card mx-4 mt-4 r-27">
+            <FoldRow
+              icon="bolt"
+              tone="text-accent"
+              title={`${SUNDAY.length} automatic`}
+              sub={`${plural(SUNDAY.length, "league")}, +${fmt1(gain)} pts`}
+              open
+              right={<span className="flex h-8.5 flex-none items-center whitespace-nowrap r-17 border border-[#323840] bg-raised px-3.5 t-13 font-bold">Run now</span>}
+            />
+            {SUNDAY.map((row, i) => (
+              <div key={row.league.name} className="border-t border-line px-4 py-3">
+                <div className="flex items-center gap-3">
                   <Avatar l={row.league} size={30} />
                   <span className="min-w-0 flex-1">
                     <span className="block t-14.5 font-semibold leading-snug">{row.league.name}</span>
                     <span className="block t-12 leading-snug text-muted">{row.what}</span>
+                    {row.gain ? <span className="block t-12 leading-snug text-[#ffb224]">Locks Sun 1:00 PM</span> : null}
                   </span>
-                  {row.gain ? <span className={cn(NUM, "flex-none t-18 leading-none text-[#c8f531]")}>+{fmt1(row.gain)}</span> : null}
-                  <Icon name="chevron" size={16} className="text-muted" />
+                  {row.gain ? <Worth l={row.league} gain={row.gain} /> : null}
+                  <Icon name="chevron" size={16} className={cn("text-muted", i === 0 && "rotate-90")} />
                 </div>
-              ))}
+                {i === 0 ? (
+                  <div className="mt-3 flex items-start gap-2 pl-10.5 t-13 leading-snug">
+                    <span className="mt-0.75 w-7 flex-none t-10.5 font-extrabold tracking-wider text-muted">{SWAP.slot}</span>
+                    <span className="pc-shot relative block h-6 w-6 flex-none overflow-hidden r-7">
+                      <Headshot league="nfl" id={SWAP.espn} className="absolute left-1/2 top-0 h-[132%] w-[132%] -translate-x-1/2 bg-transparent" />
+                    </span>
+                    <span className="min-w-0">
+                      <span className="font-semibold">{SWAP.name}</span> <span className="whitespace-nowrap text-muted">for {SWAP.over}</span>
+                      <span className="block t-12 text-muted">+{fmt1(row.gain ?? 0)} pts</span>
+                      <span className="mt-1.5 inline-flex h-8.5 items-center whitespace-nowrap r-17 border border-[#323840] bg-raised px-3.5 t-13 font-bold">Keep {SWAP.over}</span>
+                    </span>
+                  </div>
+                ) : null}
+              </div>
+            ))}
+            <div className="border-t border-line">
+              <FoldRow icon="activity" title="What was checked" sub="Updated just now" />
+            </div>
+            <div className="border-t border-line">
+              <FoldRow icon="leagues" title={plural(LEAGUE_COUNT, "league")} sub={`Favored in ${FAVORED} of ${LEAGUE_COUNT}`} />
             </div>
           </div>
+          <div className="h-24" />
         </PcPhone>
       </div>
     </Surface>
@@ -445,16 +584,21 @@ const CLAIM = (() => {
   const mvTerm = Math.max(-5, Math.min(5, (add.mv - drop.mv) / 150));
   const score = total + mvTerm + Math.min(1.5, Math.log10(1 + trend / 2000)) - 1.5;
 
-  /* bidFor: this league's last two runs (2 contested of 6 won) leaned on the 40% prior, worth 10 claims */
+  /* bidFor: the share of the budget his edge is worth, raised late in the season */
   const faabLeft = 87;
-  const rivalRate = (2 + 0.4 * 10) / (6 + 10);
-  const pRival = Math.min(0.8, rivalRate);
   const edge = score; // no other option for the spot, so the fallback is zero
   const late = 1 + Math.max(0, HORIZON[0] - 9) / 8;
   const pct = Math.min(0.35, (0.01 + 0.006 * edge + Math.min(0.06, add.mv / 15000)) * late);
   const bid = Math.max(1, Math.min(faabLeft, Math.round(faabLeft * pct)));
-  const odds = pRival >= 0.45 ? "about half of" : pRival >= 0.3 ? "about 1 in 3" : pRival >= 0.15 ? "about 1 in 5" : "few";
-  const bidWhy = `${Math.round((bid / faabLeft) * 100)}% of your $${faabLeft}: ${odds} claims here draw a rival, and he’s worth about ${round1(edge)} more than your next\u2011best\u00a0option`;
+  const bidWhy = `${Math.round((bid / faabLeft) * 100)}% of your $${faabLeft}: he’s worth about ${round1(edge)} more than your next\u2011best\u00a0option`;
+
+  /* bids.ts, `rest9`: how often a bid of this share of the season's budget beat every rival, weeks 9 to 15, for a player outside the 20 most added */
+  const share = [0, 0.01, 0.02, 0.03, 0.05, 0.07, 0.1, 0.15, 0.2, 0.3, 0.5];
+  const won = [0.76, 0.85, 0.86, 0.87, 0.9, 0.92, 0.94, 0.96, 0.97, 0.99, 1];
+  const at = bid / 100;
+  const i = Math.max(1, share.findIndex((x) => x >= at));
+  const p = won[i - 1] + ((won[i] - won[i - 1]) * (at - share[i - 1])) / (share[i] - share[i - 1]);
+  const odds = p > 0.95 ? "over 95%" : `about ${Math.round(p * 20) * 5}%`;
 
   /* Each reason is one sentence in the app. A pair is a sentence held as the two lines it wraps into, and a middle dot that would fall at that break is left out. */
   const why: (string | [string, string])[] = [
@@ -465,7 +609,7 @@ const CLAIM = (() => {
     [`${drop.name}: Starts 0 of 6 weeks`, `${fmt1(futureAvg(drop.weeks))} pts/wk · unranked by the market`],
   ];
 
-  return { add, drop, delta, total, later, faabLeft, bid, bidWhy, why };
+  return { add, drop, delta, total, later, faabLeft, bid, bidWhy, odds, why };
 })();
 
 type Player = typeof CLAIM.add | typeof CLAIM.drop;
@@ -509,14 +653,14 @@ function Stat({ label, value, volt, r }: { label: string; value: string; volt?: 
   );
 }
 
-/** The card as it sits in the list, selected: what the move is, who comes in and who goes out. */
-function MoveHead({ r }: { r: number }) {
-  const { add, drop, total, later, bid, faabLeft, delta } = CLAIM;
+/** The card as it sits in the list: what the move is, who comes in and who goes out. */
+function MoveHead({ r, picked }: { r: number; picked?: boolean }) {
+  const { add, drop, total, later, bid, faabLeft, delta, odds } = CLAIM;
   return (
     <>
       <div className="flex items-start gap-2.5">
-        <span className="flex h-6.5 w-6.5 flex-none items-center justify-center border-2 border-accent bg-accent text-accent-ink" style={{ borderRadius: px(r), borderWidth: px(2) }}>
-          <Icon name="check" size={15} stroke={3.4} />
+        <span className={cn("flex h-6.5 w-6.5 flex-none items-center justify-center border-2", picked ? "border-accent bg-accent text-accent-ink" : "border-[#323840]")} style={{ borderRadius: px(r), borderWidth: px(2) }}>
+          {picked ? <Icon name="check" size={15} stroke={3.4} /> : null}
         </span>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-1">
@@ -535,18 +679,11 @@ function MoveHead({ r }: { r: number }) {
           <div className="mt-0.5 t-12.5 leading-snug text-muted">
             <span className="block whitespace-nowrap">Processes Wed 3:00 AM (in 17h)</span>
             <span className="block whitespace-nowrap">
-              bid ${bid} of ${faabLeft}
+              bid ${bid} of ${faabLeft}, wins {odds}
             </span>
           </div>
         </div>
-        <div className="flex-none text-right">
-          <div className={cn(NUM, "t-22 leading-none text-[#c8f531]")}>+{fmt1(total)}</div>
-          <div className="mt-1 t-10 leading-tight text-muted">
-            lineup pts
-            <br />
-            {HORIZON.length} wks
-          </div>
-        </div>
+        <Worth l={LEAGUES.scaries} gain={delta[0]} />
       </div>
 
       <div className="mt-3 flex flex-col gap-2.5">
@@ -555,7 +692,7 @@ function MoveHead({ r }: { r: number }) {
       </div>
 
       <div className="mt-3 flex max-w-70 flex-wrap gap-1.5 t-11.5">
-        <Stat label="This week" value={`+${fmt1(delta[0])}`} volt r={r} />
+        <Stat label={`${HORIZON.length} wks`} value={`+${fmt1(total)}`} volt r={r} />
         <Stat label={`Wks ${HORIZON[1]}–${HORIZON[HORIZON.length - 1]}`} value={`+${fmt1(later)}/wk`} volt r={r} />
         <Stat label="Market" value={`#${add.mvRank}`} r={r} />
         <Stat label="Drop's market" value="unranked" r={r} />
@@ -628,7 +765,7 @@ function WeekTable() {
         </tbody>
       </table>
       <p className="mt-1.5 t-11 leading-snug text-muted">
-        *This week uses the Blend (props, lines, ESPN, Sleeper, matchup); later weeks are Sleeper’s projections. “Lineup” is how many points your best possible lineup gains each week.
+        *This week uses the Blend (props, lines, ESPN, Sleeper); later weeks are Sleeper’s projections, adjusted a little for the matchup. “Lineup” is how many points your best possible lineup gains each week.
       </p>
     </div>
   );
@@ -636,7 +773,7 @@ function WeekTable() {
 
 /** The bid: the stepper, Glisse's slider at its recommended value, and the sentence `bidFor` writes. */
 function MoveBid() {
-  const { bid, faabLeft, bidWhy } = CLAIM;
+  const { bid, faabLeft, bidWhy, odds } = CLAIM;
   const progress = bid / faabLeft;
   const stepper = "flex h-8.5 w-11 flex-none items-center justify-center r-17 border border-[#323840] bg-raised";
   return (
@@ -660,7 +797,13 @@ function MoveBid() {
         </div>
         <div className="pc-thumb absolute top-2 h-6 w-9 r-12" style={{ left: `calc((100% - ${px(36)}) * ${progress})` }} />
       </div>
-      <p className="mt-1 t-11.5 leading-snug text-muted">
+      <p className="mt-1 t-13 leading-snug text-secondary">
+        <b className="font-bold text-ink">
+          ${bid} wins {odds} of the time
+        </b>{" "}
+        for a player outside Sleeper’s 20 most added today.
+      </p>
+      <p className="mt-1.5 t-11.5 leading-snug text-muted">
         Recommended ${bid}: {bidWhy}.
       </p>
     </div>
@@ -686,10 +829,6 @@ function MoveFoot() {
   );
 }
 
-/* On a 390 point phone the card's radius is 27 and its padding 16, so what sits inside takes 11. */
-const CARD_R = 27;
-const INNER_R = CARD_R - 16;
-
 /** A waiver claim, opened: who comes in, who is cut, and each reason the planner gives for it. */
 export function PlaycallerMove() {
   const { add, drop, bid } = CLAIM;
@@ -697,12 +836,12 @@ export function PlaycallerMove() {
     <Surface
       w={400}
       brand="playcaller"
-      label={`A suggested waiver claim, opened: claim ${add.name} and drop ${drop.name} for a $${bid} bid, worth ${fmt1(CLAIM.total)} lineup points over six weeks, with the reasons listed.`}
+      label={`A suggested waiver claim, opened: claim ${add.name} and drop ${drop.name} for a $${bid} bid, worth ${fmt1(CLAIM.delta[0])} points this week and ${fmt1(CLAIM.total)} over six, with the reasons listed.`}
       className="pc-field"
     >
       <div className="relative px-4 pt-5">
         <div className="pc-card pc-picked border-b-0 px-4 pb-11 pt-3.5" style={{ borderRadius: `${px(CARD_R)} ${px(CARD_R)} 0 0` }}>
-          <MoveHead r={INNER_R} />
+          <MoveHead r={INNER_R} picked />
           <div className="mt-4">
             <MoveWhy />
           </div>
@@ -720,7 +859,7 @@ export function PlaycallerBid() {
     <Surface
       w={400}
       brand="playcaller"
-      label={`The same claim, further down: ${add.name} and the player he replaces projected week by week, and a recommended bid of $${bid} out of $${faabLeft} with the reason for that size.`}
+      label={`The same claim, further down: ${add.name} and the player he replaces projected week by week, and a recommended bid of $${bid} out of $${faabLeft} with how often a bid that size wins.`}
       className="pc-field"
     >
       <div className="relative px-4 pb-5">
@@ -741,18 +880,8 @@ export function PlaycallerBid() {
 
 /* ─── Leagues (cards.tsx, `LeagueCard`) ───────────────────────────────────── */
 
-/** src/engine/planner.ts `winProbability`: a normal curve on the gap between the two projections. */
-function winProbability(my: number, opp: number) {
-  const sd = Math.max(12, 0.17 * ((my + opp) / 2) * Math.SQRT2);
-  const z = (my - opp) / sd;
-  const t = 1 / (1 + 0.2316419 * Math.abs(z));
-  const d = 0.3989423 * Math.exp((-z * z) / 2);
-  const p = d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274))));
-  return Math.round((z > 0 ? 1 - p : p) * 100) / 100;
-}
-
 function LeagueCard({ l }: { l: League }) {
-  const p = winProbability(l.me, l.opp);
+  const p = winChance(l.me, l.opp);
   const bar = p >= 0.6 ? "#c8f531" : p >= 0.4 ? "#ffb224" : "#ff4d5e";
   return (
     <div className="pc-card r-27 px-4 py-3.5">
@@ -834,27 +963,24 @@ type Entry = { icon: string; text: [string, string]; league: League; by: "Auto" 
 
 /* The wording is what src/server/execute.ts writes for each result. Auto lineups last ran at 9:00. */
 const TODAY: Entry[] = [
-  { icon: "swap", text: ["Lineup set: +1.4 pts", "(Jake Ferguson in)"], league: LEAGUES.pylon, by: "Auto", ago: "42m ago", gain: 1.4 },
+  { icon: "swap", text: ["Lineup set", "(Jake Ferguson in)"], league: LEAGUES.pylon, by: "Auto", ago: "42m ago", gain: 1.4 },
   { icon: "swap", text: ["Lineup reordered by kickoff", "(same players)"], league: LEAGUES.redzone, by: "Auto", ago: "2h ago" },
   { icon: "plus", text: ["Added Kareem Hunt,", "dropped Justice Hill"], league: LEAGUES.onside, by: "You", ago: "3h ago", gain: 2.6 },
 ];
 
-function ActivityStat({ value, label, tone }: { value: string; label: string; tone?: string }) {
-  return (
-    <div className="pc-card min-w-0 r-27 px-3.5 py-3">
-      <div className={cn(NUM, "whitespace-nowrap t-24 leading-none", tone)}>{value}</div>
-      <div className="mt-1.5 whitespace-nowrap t-10 font-bold uppercase tracking-[0.1em] text-muted">{label}</div>
-    </div>
-  );
-}
+/* src/server/worth.ts: each finished week, what the lineups it changed really scored against the ones left alone. The
+   season is the sum of the weeks. Week 9 is the latest one that is over. */
+const REAL = [6.18, 0, 11.72, -4.6, 8.94, 3.36, -7.24, 14.1, 9.48];
+const REAL_TOTAL = REAL.reduce((t, v) => t + v, 0);
+const signed2 = (n: number) => `${n > 0 ? "+" : n < 0 ? "\u2212" : ""}${Math.abs(n).toFixed(2)}`;
 
-/** The log: every lineup auto lineups set and every move run by hand, with the points each one added. */
+/** The log: every lineup auto lineups set and every move run by hand, with what its lineups were worth. */
 export function PlaycallerActivity() {
   return (
     <Surface
       w={446}
       brand="playcaller"
-      label="Playcaller Activity screen: 38.6 points added over the last seven days from 23 moves, 17 of them automatic, then today's log of lineups set and players moved."
+      label={`Playcaller Activity screen: ${signed2(REAL_TOTAL)} real points from its lineups this season, up in ${REAL.filter((v) => v > 0).length} weeks and down in ${REAL.filter((v) => v < 0).length}, then today's log of lineups set and players moved.`}
       className="pc-ground"
     >
       <div className="h-160 px-5 pt-6">
@@ -864,11 +990,20 @@ export function PlaycallerActivity() {
             <div className={cn(LABEL, "mb-1")}>Every move, yours and automatic</div>
             <h3 className={cn(DISPLAY, "t-34")}>Activity</h3>
           </div>
-          <div className={cn(LABEL, "mx-4 mt-4")}>Last 7 days</div>
-          <div className="mx-4 mt-2 grid grid-cols-3 gap-2.5">
-            <ActivityStat value="+38.6" label="pts added" tone="text-[#c8f531]" />
-            <ActivityStat value="23" label="moves" />
-            <ActivityStat value="17" label="automatic" tone="text-accent" />
+          <div className={cn(LABEL, "mx-4 mt-4")}>Points from its lineups · 2026 season</div>
+          <div className="pc-card mx-4 mt-2 r-27 px-4 py-3">
+            <div className={cn(NUM, "t-38 leading-none text-[#c8f531]")}>{signed2(REAL_TOTAL)}</div>
+            <p className="mt-1.5 t-13 leading-snug text-secondary">
+              Real points gained by its changes, compared with leaving your lineups alone. Up in {REAL.filter((v) => v > 0).length} weeks, down in {REAL.filter((v) => v < 0).length}.
+            </p>
+            <div className="mt-3 flex items-baseline gap-3 border-t border-line py-2.5">
+              <span className="min-w-0 flex-1">
+                <span className="block t-14.5 font-semibold">Week {REAL.length}</span>
+                <span className="block t-12 leading-snug text-muted">changed 4 of {LEAGUE_COUNT} leagues</span>
+              </span>
+              <span className={cn(NUM, "t-18 text-[#c8f531]")}>{signed2(REAL[REAL.length - 1])}</span>
+            </div>
+            <div className="border-t border-line pt-2.5 t-12 text-secondary underline">All {REAL.length} weeks</div>
           </div>
           <div className="mt-6 pb-24">
             <div className={cn(LABEL, "mb-2.5 px-4")}>Today</div>
@@ -889,7 +1024,12 @@ export function PlaycallerActivity() {
                       </span>
                     </span>
                   </span>
-                  {x.gain ? <span className={cn(NUM, "flex-none t-18 text-[#c8f531]")}>+{fmt1(x.gain)}</span> : null}
+                  {x.gain ? (
+                    <span className="flex-none text-right">
+                      <span className={cn(NUM, "block t-18 leading-tight text-secondary")}>+{fmt1(x.gain)}</span>
+                      <span className="block t-10.5 text-muted">projected</span>
+                    </span>
+                  ) : null}
                 </div>
               ))}
             </div>
@@ -920,21 +1060,28 @@ export const SURFACES: SurfaceDef[] = [
     id: "playcaller-moves",
     title: "Moves",
     caption:
-      "The home screen. Lineup and IR changes that cost nobody are listed with the points each one gains and run on a timer, every 15 minutes on a game day and hourly otherwise.",
+      "The home screen opens by saying whether anything needs a decision. Suggested moves come next, each with what it adds to this week's chance of winning, and none of them runs until it is selected.",
     tile: PlaycallerMoves,
+  },
+  {
+    id: "playcaller-home",
+    title: "Game day",
+    caption:
+      "The same screen on a Sunday morning. Auto lineups checks every 15 minutes and again five minutes before each kickoff. Each change shows what it does to that matchup, and a player can be kept in by hand for the week.",
+    tile: PlaycallerHome,
   },
   {
     id: "playcaller-move",
     title: "Waiver claim",
     caption:
-      "One suggested claim, opened. Every free agent is tried against every way to make room, and the reasons come from the same numbers: lineup points gained over six weeks, trade market value and who gets cut.",
+      "One suggested claim, opened. Every free agent is tried against every way to make room, and the reasons come from the same numbers: the win chance this week, lineup points over six weeks, trade market value and who gets cut.",
     tile: PlaycallerMove,
   },
   {
     id: "playcaller-bid",
     title: "Bid sizing",
     caption:
-      "Further down the same card. This week is projected from a blend of sportsbook props, game lines, ESPN and Sleeper, and the bid goes above the minimum only when a rival claim is likely and losing the player would cost enough.",
+      "Further down the same card. Moving the bid moves the odds that it wins, which were counted from 39,526 finished waiver claims. The recommended bid goes above the minimum only when a rival claim is likely and losing the player would cost enough.",
     tile: PlaycallerBid,
   },
   {
@@ -947,7 +1094,7 @@ export const SURFACES: SurfaceDef[] = [
   {
     id: "playcaller-activity",
     title: "Activity",
-    caption: "The log of what ran: each lineup auto lineups set, each IR move and each pickup, with the points it added and whether the app or Lucas ran it.",
+    caption: "What its lineups were worth in points really scored, against the lineups left alone, with the losing weeks counted. Below it, the log of every lineup, IR move and pickup and whether the app or Lucas ran it.",
     tile: PlaycallerActivity,
   },
   {

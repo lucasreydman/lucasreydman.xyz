@@ -99,7 +99,7 @@ export default function ResumePrint() {
           </div>
           <p className="rs-plain rs-also">
             <strong>
-              More projects, each with its screens and a write-up at <a href={`https://${site}`}>{site}</a>:
+              More projects, written up at <a href={`https://${site}`}>{site}</a>:
             </strong>{" "}
             {alsoBuilt}
           </p>

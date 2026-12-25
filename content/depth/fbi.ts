@@ -4,12 +4,13 @@ import type { ProjectDepth } from "../types";
   Written from fbi-basketball: the routes under app/, lib/ros (the projection
   engine), lib/trade, lib/data, lib/platforms, lib/polar, lib/discord, lib/ops,
   vercel.json, supabase/migrations, tests/ and the write-ups in docs/agents.
-  Every item was re-checked against the code on 2026-11-11.
+  Every item was checked against the code on 2026-11-11, and what had changed
+  was brought up to date on 2026-12-25 (engine version ros-v55).
 
   Authorship, so nothing here is misread: I lead product engineering and wrote
-  the projection engine and the tools on it. The posts are the work of FBI's
-  analysts, and the dynasty order is an editorial house list, not engine
-  output. The FBI team set the Season Ticket card names and tiers, and the
+  the projection engine, the dynasty engine and the tools on them. The posts
+  are the work of FBI's analysts. The dynasty order was an editorial house list
+  until 2026-12-15, when the dynasty engine began publishing it. The FBI team set the Season Ticket card names and tiers, and the
   league-history pipeline the leaderboards read is a separate team workstream.
   Every number below is a constant or a count in the code, or a figure the
   public homepage states.
@@ -43,7 +44,7 @@ export const depth: ProjectDepth = {
         {
           name: "Saved formats and league context",
           detail:
-            "Settings save per member, separately for redraft and dynasty, with up to three named presets. Choosing a connected league applies its scoring and roster shape, draws a waiver line above the first unrostered player, and can narrow the board to free agents or the member's team.",
+            "Settings save per member, separately for redraft and dynasty, with up to three named presets. One format panel on the boards and both trade calculators holds those, the defaults for FBI, Yahoo, ESPN and Sleeper, and the member's own leagues. Choosing a connected league applies its scoring and roster shape, draws a waiver line above the first unrostered player, and can narrow the board to free agents or the member's team.",
         },
         {
           name: "Value tiers",
@@ -64,12 +65,17 @@ export const depth: ProjectDepth = {
     },
     {
       title: "Dynasty and contracts",
-      summary: "The dynasty order is an editorial house list. My work is the tooling around it: stat profiles, format fit, team direction and contract value.",
+      summary: "The dynasty boards are published by an engine of their own, live since December 2026, with format fit, team direction and contract value on top.",
       items: [
         {
           name: "Dynasty boards",
           detail:
-            "One house list of 400 players for each scoring type. Each row carries the same stat strip as the redraft board, shaded against the engine's pool, so a player's strengths read the same on every surface.",
+            "A top 300 for each scoring type, published on the 1st and 15th of the month. Each row carries the same stat strip as the redraft board, shaded against the engine's pool, so a player's strengths read the same on every surface.",
+        },
+        {
+          name: "A reason for every move",
+          detail:
+            "The engine moves a player for an event (a long absence, an opening, a trade, a young breakout) or by slow rules for age, form and draft class. Each move is stored with its reason.",
         },
         {
           name: "Format fit",
@@ -79,7 +85,7 @@ export const depth: ProjectDepth = {
         {
           name: "Team direction",
           detail:
-            "Rebuilding or Contending tilts every dynasty value away from or toward what the player is worth this season, and the board re-ranks on it. Retooling leaves the house order as it is.",
+            "Rebuilding or Contending tilts every dynasty value by 15% of its gap to what the player is worth this season, and the board re-ranks on it. Retooling leaves the published order as it is.",
         },
         {
           name: "Contract Value",
@@ -89,11 +95,6 @@ export const depth: ProjectDepth = {
         {
           name: "Contracts on the row",
           detail: "Each dynasty row shows up to six seasons of the player's contract under his chips, with option years marked. Salaries sync daily.",
-        },
-        {
-          name: "Dynasty baseline fallback",
-          detail:
-            "When no list is published, a default order is built as a discounted sum of projected production over a career curve. It is labelled a heuristic in the code and is replaced entirely by a published list.",
         },
       ],
     },
@@ -105,6 +106,11 @@ export const depth: ProjectDepth = {
           name: "A verdict in wins",
           detail:
             "The redraft calculator plays both rosters out before and after the deal and reports the change in the chance to win a week, banded at 1, 3 and 6 points. It also gives the change in categories or fantasy points a week and in matchup wins over the rest of the season.",
+        },
+        {
+          name: "Counted over the best free agent",
+          detail:
+            "Both rosters are read with their free waiver upgrades already made, so a player counts for what he gives beyond someone the manager could pick up for nothing. The before figure is still the team as it stands.",
         },
         {
           name: "Win-chance dial and category table",
@@ -127,7 +133,7 @@ export const depth: ProjectDepth = {
         {
           name: "Dynasty value and picks",
           detail:
-            "The dynasty verdict is the gap as a share of the bigger side, fair inside 5%, and it names a real player or pick worth about that gap. Rookie picks are tradeable as early, mid or late in a round, because nobody trading a future pick knows its slot.",
+            "The dynasty verdict is the gap as a share of the bigger side, fair inside 5%, and it names a real player or pick worth about that gap. Rookie picks are tradeable as early, mid or late in a round and priced off the draft class on the board. Any rostered player outside the top 300 can be added at one shared value.",
         },
         {
           name: "Read by team direction",
@@ -136,6 +142,31 @@ export const depth: ProjectDepth = {
         {
           name: "Salary-cap mode and Discord polls",
           detail: "Dynasty trades can be checked against real salaries for cap leagues. A card holder can post a trade to the FBI Discord as a poll in one press.",
+        },
+      ],
+    },
+    {
+      title: "Start / Sit",
+      summary: "Who to start, for one night or for a whole week, with how sure the call is.",
+      items: [
+        {
+          name: "Night or week",
+          detail:
+            "A member picks two to eight players and how many can start. Leagues that change lineups daily get one night, with each line adjusted for the matchup and the chance to play. Weekly leagues get every game in their week.",
+        },
+        {
+          name: "How sure it is",
+          detail:
+            "Every call is marked Toss-up, Lean, Confident or Clear. A points league gets the chance one player outscores the other. A categories league gets the number of categories he is ahead in and no percentage.",
+        },
+        {
+          name: "Your league's scoring",
+          detail:
+            "The open league's scoring is used first, then the member's saved format, then FBI's. The daily or weekly rule is read from the platform where it says, and is the member's choice where it does not.",
+        },
+        {
+          name: "A link to the question",
+          detail: "The players, the number of starters and the window sit in the URL, so a comparison can be copied and sent.",
         },
       ],
     },
@@ -209,7 +240,7 @@ export const depth: ProjectDepth = {
         {
           name: "Trade Finder",
           detail:
-            "Trades in the member's league that help them and leave the partner even or better, with filters to shop a player or target one. Every suggestion is re-judged by the trade calculator's own code before it is shown.",
+            "Trades in the member's league that help them and leave the partner even or better, with filters to shop a player or target one and a search box over the target list. Every suggestion is re-judged by the trade calculator's own code before it is shown.",
         },
         {
           name: "Buy Low and Sell High",
@@ -246,10 +277,6 @@ export const depth: ProjectDepth = {
           name: "Team Rotations",
           detail:
             "Each team's projected starting five, rotation with minutes bars, fringe players and injury report, plus a flow chart of where an absent player's minutes go. Minutes are tonight's figure, kept separate from the rest-of-season figure the rankings use.",
-        },
-        {
-          name: "ADP",
-          detail: "Average draft position from FBI's own league drafts, by scoring type, with high and low picks. An auction price column appears only when a season has auction drafts.",
         },
         {
           name: "Draft Lottery",
@@ -307,6 +334,16 @@ export const depth: ProjectDepth = {
           name: "World Cup",
           detail:
             "The 2026-27 field is 576 managers in 48 divisions of 12 across 4 conferences. Registration ran on the site with a one-click join link from Discord, each entry was confirmed against the payment provider's export, and the registration pages were archived once it closed.",
+        },
+        {
+          name: "World Cup race",
+          detail:
+            "All 48 divisions on one page, updated weekly, with the top-eight cut and provisional seeds for the second phase. The build fails unless the standings file holds 48 divisions of 12 that join up.",
+        },
+        {
+          name: "World Ranking score",
+          detail:
+            "A career score from 0 to 10, where 0 is perfect, built from where a manager finishes. Bigger leagues and higher stakes count for more, recent seasons outweigh old ones, and the six best results of a season count in full.",
         },
         {
           name: "Leaderboards",
@@ -465,12 +502,12 @@ export const depth: ProjectDepth = {
     {
       name: "Minutes",
       detail:
-        "Projected minutes blend the season with recent games, counting only recent games whose lineup context matches today's, so a fill-in's big week stops counting when the starter returns. An absent player's minutes go to teammates by position overlap, depth and headroom, and the engine keeps two horizons: rest-of-season minutes for the rankings and tonight's for Team Rotations.",
+        "Projected minutes are 60% the season and 40% the last five games whose lineup context matches today's, so a fill-in's big week stops counting when the starter returns. An absent player's minutes go to teammates by position overlap, depth and headroom, and the engine keeps two horizons: rest-of-season minutes for the rankings and tonight's for Team Rotations.",
     },
     {
       name: "Games and injuries",
       detail:
-        "Games missed come from ESPN's structured return dates counted against the team's schedule, with placeholder dates dropped and a short absence of three games or fewer costing nothing. A leading rotation player's share of games is his own history blended with a league curve, and a table of past absences by cause forgives one-off injuries and counts recurring lower-body ones in full.",
+        "Every team is scored on the same number of games left, so a schedule quirk cannot move a player. Games missed come from ESPN's return dates, with two games added when the date is close, and an absence of three games or fewer usually costs nothing. With no usable date, the length comes from a curve measured on 3,391 absences over six seasons. A leading rotation player's share of games is his own history blended with a league curve, and a table of past absences by cause forgives one-off injuries and counts recurring lower-body ones in full.",
     },
     {
       name: "Team budgets",
@@ -498,6 +535,16 @@ export const depth: ProjectDepth = {
         "The engine's order uses plain Z, with Minus-1 phased in for the best profiles through a logistic curve on Minus-1 rank. Plain Z with forgiveness for the best profiles was chosen over DURANT and Minus-1 by simulated twelve-team drafts over eight seasons.",
     },
     {
+      name: "The dynasty engine",
+      detail:
+        "The board was seeded once from outside dynasty lists. Every run since starts from its own last board and reads nobody else's rankings. Ageing and form were sized on ten seasons of history, event sizes are judgment, and all of one player's events together are held between 0.4 and 1.35 times his value.",
+    },
+    {
+      name: "Checks before a dynasty publish",
+      detail:
+        "A run stops short of publishing if a top 150 player moves more than 25 places without a recorded reason, if a player appears twice, or if fewer than six of the last top ten remain. A Monday run stores its board for tracking and publishes nothing.",
+    },
+    {
       name: "Season score",
       detail:
         "A player's score is his value per game above the replacement player (rank 169, the first one a 12-team, 14-man league leaves unrostered) times expected games, minus a stash cost for each game missed through injury, priced at the rank-90 player's surplus. Below the replacement line the shortfall is priced over the full season, so the two sides meet at the line.",
@@ -505,12 +552,17 @@ export const depth: ProjectDepth = {
     {
       name: "Judging a change",
       detail:
-        "An in-season sweep reruns the board at four points across six past seasons and compares any constant, paired, against the current one. A second harness drafts from the engine's board against an ADP room and plays every real week, so a change is judged on matchups won as well as rank correlation.",
+        "An in-season sweep reruns the board at up to six points across six past seasons and compares any constant, paired, against the current one. A second harness drafts from the engine's board against an ADP room and plays every real week, so a change is judged on matchups won as well as rank correlation.",
     },
     {
       name: "The trade model",
       detail:
         "The server ships every projected player's line and games on the member's format and the browser replays the trade. Who starts each night is a Poisson-binomial over the players above him, averaged over the real spread of NBA slate sizes.",
+    },
+    {
+      name: "The Start / Sit model",
+      detail:
+        "The server ships one model and the browser replays the window 20,000 times from a fixed seed, so a page reads the same twice. The spread of one game's fantasy points was fitted to past seasons, and the bands were read off how often favourites really won.",
     },
     {
       name: "Weekly win chance",
@@ -555,7 +607,7 @@ export const depth: ProjectDepth = {
     {
       name: "Discord bot",
       detail:
-        "A daily job reconciles card and World Cup roles, counter channels update every 15 minutes, and slash commands arrive at a signature-checked endpoint. The World Cup role sync has two brakes: an empty read revokes nothing, and more than 50 revocations in one run revokes none.",
+        "A daily job reconciles card and World Cup roles, counter channels update every 15 minutes, a daily card posts the activity leaders as a rendered picture, and slash commands arrive at a signature-checked endpoint. The World Cup role sync has two brakes: an empty read revokes nothing, and more than 50 revocations in one run revokes none.",
     },
     {
       name: "Impersonation guard",
@@ -585,7 +637,7 @@ export const depth: ProjectDepth = {
     {
       name: "Cron jobs and the daily briefing",
       detail:
-        "24 cron schedules in vercel.json across 23 routes, each wrapped to record its name, timing, status and the start of its response. A daily briefing posts to a private Discord channel, green or red, checking each job's last successful run and a freshness bound on the table it writes.",
+        "31 cron schedules in vercel.json across 26 routes, each wrapped to record its name, timing, status and the start of its response. A daily briefing posts to a private Discord channel, green or red, checking each job's last successful run and a freshness bound on the table it writes.",
     },
     {
       name: "Spend and movers",
@@ -595,7 +647,7 @@ export const depth: ProjectDepth = {
     {
       name: "Database",
       detail:
-        "more than 170 SQL migrations, applied to a fresh database in CI and by a pre-push hook whenever a push touches them. A test fails any new table that carries no service-role grant.",
+        "More than 180 SQL migrations, applied to a fresh database in CI and by a pre-push hook whenever a push touches them. A test fails any new table that carries no service-role grant.",
     },
     {
       name: "Preview sandbox",
@@ -605,7 +657,7 @@ export const depth: ProjectDepth = {
     {
       name: "Tests",
       detail:
-        "more than 330 unit test files run hermetically in Vitest, with typecheck, lint and a docs audit beside them in the pre-push gate. 27 Playwright specs cover gating, row-level security, the editors, the upgrade flow and a responsive matrix.",
+        "More than 370 unit test files run hermetically in Vitest, with typecheck, lint and a docs audit beside them in the pre-push gate. 28 Playwright specs cover gating, row-level security, the editors, the upgrade flow and a responsive matrix.",
     },
     {
       name: "Deployment",

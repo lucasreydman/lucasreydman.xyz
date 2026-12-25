@@ -1,5 +1,5 @@
 /** A project, by the name of its brand scope in `app/globals.css` (`.b-<brand>`). */
-export type Brand = "fbi" | "glue" | "phantomgm" | "tpdl" | "fandex" | "playcaller" | "lineup-lab" | "sharprfi" | "hitlist" | "blakey";
+export type Brand = "fbi" | "glue" | "phantomgm" | "tpdl" | "fandex" | "playcaller" | "lineup-lab" | "sharprfi" | "hitlist" | "hoopiq" | "blakey";
 
 export type Profile = {
   name: string;
@@ -67,6 +67,7 @@ export type FigureId =
   | "tpdl-weight"
   | "tpdl-t"
   | "tpdl-lottery"
+  | "glue-nights"
   | "fdx-spread"
   | "fdx-prior"
   | "fdx-recency"
@@ -74,10 +75,12 @@ export type FigureId =
   | "pgm-flow"
   | "pgm-faab"
   | "ll-blend"
-  | "ll-dvp"
+  | "ll-practice"
   | "pc-weeks"
   | "pc-bid"
   | "pc-agree"
+  | "hq-draw"
+  | "hq-speed"
   | "bb-trend"
   | "bb-priority";
 
