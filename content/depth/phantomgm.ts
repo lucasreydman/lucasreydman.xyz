@@ -8,7 +8,8 @@ import type { ProjectDepth } from "../types";
   admins only and not launched. It is being built by the FBI Basketball team,
   Lucas included, and the site credits it that way: to the team, with no
   individual named (Lucas, 2026-11-11: "we build it together"). Every number
-  here is a constant or a count in that code.
+  here is a constant or a count in that code, rechecked on 2026-12-25. Yahoo is
+  a private test on two leagues, so it is written up as one.
 */
 export const depth: ProjectDepth = {
   features: [
@@ -225,7 +226,31 @@ export const depth: ProjectDepth = {
         },
         {
           name: "What it will not do",
-          detail: "Autopilot only sets lineups and IR. It never adds, drops or bids by itself, and nothing in the app trades.",
+          detail: "On Fantrax, autopilot only sets lineups and IR. It never adds, drops or bids by itself, and nothing in the app trades.",
+        },
+      ],
+    },
+    {
+      title: "Yahoo, in private testing",
+      summary: "The same planner run on Yahoo leagues. It is tried on two private Yahoo leagues only and is not part of what the admins test.",
+      items: [
+        {
+          name: "Lineups set and read back",
+          detail:
+            "Rosters, players and scoring are read through Yahoo's API, and every change is read back to confirm it took. The first lineup was set and confirmed in November 2026.",
+        },
+        {
+          name: "Off until switched on",
+          detail: "A Yahoo league starts with autopilot off, and pickups have a second switch of their own that also starts off.",
+        },
+        {
+          name: "Limited pickups",
+          detail:
+            "With pickups on, a run makes at most one roster move and never drops a top 150 player. The league's weekly add limit is spread over the week.",
+        },
+        {
+          name: "Illegal rosters first",
+          detail: "If a healthy player is still sitting in an IR spot, the roster is made legal before anything else is planned.",
         },
       ],
     },
@@ -356,17 +381,17 @@ export const depth: ProjectDepth = {
     {
       name: "Storage and audit",
       detail:
-        "Six Postgres tables hold sessions, settings, per-league choices, learned league rules, runs and saves. Every save is a row, accepted or refused, and each autopilot run records the IR picture it saw for every league so a wrong call can be read back.",
+        "Eight Postgres tables hold sessions, settings, per-league choices, learned league rules, runs, saves and the two behind the Yahoo test. Every save is a row, accepted or refused, and each autopilot run records the IR picture it saw for every league so a wrong call can be read back.",
     },
     {
       name: "Preview port",
       detail:
-        "The planner talks to Fantrax through one interface. A second implementation answers the same reads from the published API and refuses every write, dry runs included, which is how plans show before lineup access is connected.",
+        "The planner talks to Fantrax through one interface. A second implementation answers the same reads from the published API and refuses every write, dry runs included, which is how plans show before lineup access is connected. The Yahoo test is a third.",
     },
     {
       name: "Tests",
       detail:
-        "76 unit tests in 7 files cover the planner, the Fantrax parsers, IR and pickups, claims, pending claims, bids and the run log. The planning modules are pure functions with no I/O, so they are tested without Fantrax.",
+        "More than 140 unit tests in 11 files cover the planner, the Fantrax and Yahoo parsers, IR and pickups, claims, bids and the run log. The planning modules are pure functions with no I/O, so they are tested without Fantrax.",
     },
     {
       name: "Two apps on one origin",

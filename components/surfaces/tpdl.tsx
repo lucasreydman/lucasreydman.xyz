@@ -1,5 +1,5 @@
 import Image from "next/image";
-import type { CSSProperties, ReactNode } from "react";
+import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { Headshot, Surface } from "./kit";
 import type { SurfaceDef } from "./types";
@@ -14,7 +14,8 @@ import "./tpdl.css";
   and wording follow `src/app/(app)/matchup`, `team`, `draft`, `league` and
   `player/[id]`, and the shared rows in `src/components`.
 
-  The NBA players are real and their lines are sample lines. The league's
+  The NBA players are real and their lines are sample lines, except on Compare,
+  where the careers are their real ones. The league's
   teams and managers are invented. Every fantasy total, projection and win
   chance on these screens is computed below with the app's own formulas.
 
@@ -121,6 +122,21 @@ function Face({ id, size = 40 }: { id: number; size?: number }) {
     <span className="relative block flex-none overflow-hidden r-999 bg-[#232e39]" style={{ width: px(size), height: px(size) }}>
       <Headshot league="nba" id={id} className="tpdl-face h-full w-full bg-transparent" />
       <span className="absolute inset-0 r-999" style={{ boxShadow: `inset 0 0 0 ${px(1.5)} ${C.line2}` }} />
+    </span>
+  );
+}
+
+/** tpdl: src/lib/nba.ts, each NBA team's two colours. */
+const NBA: Record<string, [string, string]> = {
+  CLE: ["#860038", "#BC945C"], DET: ["#C8102E", "#1D428A"], NOP: ["#0C2340", "#C8102E"], OKC: ["#007AC1", "#EF3B24"], SAS: ["#8A8D8F", "#000000"],
+};
+
+/** tpdl: `teamTile` in src/components/PlayerLine.tsx. On a lineup row he stands on his team's two colours. */
+function TeamTile({ id, team }: { id: number; team: string }) {
+  const [a, b] = NBA[team];
+  return (
+    <span className="block h-14 w-13.5 flex-none overflow-hidden r-13 border border-[#2f3d49]" style={{ background: `linear-gradient(135deg in oklab, color-mix(in oklab, ${a} 78%, #141c26) 38%, color-mix(in oklab, ${b} 78%, #141c26) 86%)` }}>
+      <Headshot league="nba" id={id} className="tpdl-tile h-full w-full bg-transparent" />
     </span>
   );
 }
@@ -290,10 +306,10 @@ function slotTone(slot: string): { bg: string; fg: string } {
 }
 const slotLabel = (slot: string) => (slot === "UTIL" ? "FLEX" : slot === "IR" ? "IL" : slot);
 
-function SlotChip({ slot, sm }: { slot: string; sm?: boolean }) {
+function SlotChip({ slot, sm, row }: { slot: string; sm?: boolean; row?: boolean }) {
   const t = slotTone(slot);
   return (
-    <span className={cn(CHIP, "border-transparent", sm ? "h-5.5 min-w-8.5 px-1 t-10" : "h-7.5 w-11 t-11")} style={{ background: t.bg, color: t.fg }}>
+    <span className={cn(CHIP, "border-transparent", sm ? "h-5.5 min-w-8.5 px-1 t-10" : row ? "h-7.5 w-10 t-11" : "h-7.5 w-11 t-11")} style={{ background: t.bg, color: t.fg }}>
       {slotLabel(slot)}
     </span>
   );
@@ -469,7 +485,7 @@ const RIGHT = teamWeek(T.brick, THEIRS, [{ wd: "Mon", n: 9, pts: 201.5, games: 5
 const WP = winProb(LEFT, RIGHT);
 const WP_PCT = Math.round(WP * 100);
 const LEAD = round1(LEFT.total - RIGHT.total);
-const ADD_LIMIT = 4;
+const ADD_LIMIT = 5;
 /* The league's middle score so far this week. Both teams in this matchup sit above it. */
 const MEDIAN = { now: 742.6 };
 
@@ -831,17 +847,24 @@ export function TpdlMatchupFull() {
 
 type RosterRow = { slot: string; name: string; id: number; team: string; pos: string; proj: number; game: Game | null; line?: Box };
 
+/** The chip that opens the game line: the day before it, the period while it is on, the result once it is over. */
+function GameChip({ g }: { g: Game | null }) {
+  if (!g) return <Tag bg={C.surface3} fg="var(--secondary)" className="border-[#2f3d49] opacity-60">NO GAME</Tag>;
+  if (g.state === "pre") return <Tag bg={C.blueDim} fg={C.blue} className="w-10">TODAY</Tag>;
+  if (g.state === "in") return <Tag bg={C.greenDim} fg="var(--accent)" className="w-10">{ordinal(g.period)}</Tag>;
+  const won = g.us > g.them;
+  return <Tag bg={won ? C.greenDim : C.redDim} fg={won ? "var(--accent)" : C.red} className="w-10">{won ? "W" : "L"}</Tag>;
+}
+
 /** One roster row. tpdl: `PlayerLine` in src/components/PlayerLine.tsx: four fixed lines, then the points. */
 function PlayerLine({ r }: { r: RosterRow }) {
   const g = r.game;
   const live = g?.state === "in";
   const showPts = !!g && g.state !== "pre";
-  const t = g ? gameText(g) : null;
-  const result = g?.state === "post" ? (g.us > g.them ? "W" : "L") : "";
   return (
-    <div className={ROW}>
-      <SlotChip slot={r.slot} />
-      <Face id={r.id} />
+    <div className="flex items-center gap-2 border-t border-line px-2.5 py-2.5 first:border-t-0">
+      <SlotChip slot={r.slot} row />
+      <TeamTile id={r.id} team={r.team} />
       <div className="min-w-0 flex-1">
         <div className="h-4.5 whitespace-nowrap t-14 font-bold leading-[1.29]">{r.name}</div>
         <div className="mt-0.5 flex h-4.5 items-center gap-1.5 overflow-hidden whitespace-nowrap t-12 text-muted">
@@ -849,12 +872,12 @@ function PlayerLine({ r }: { r: RosterRow }) {
             <span className="font-semibold text-secondary">{r.pos}</span> · {r.team}
           </span>
         </div>
-        <div className={cn("mt-1 flex h-4.5 items-center gap-1 overflow-hidden whitespace-nowrap t-12", live ? "font-bold text-accent" : g?.state === "post" ? "text-muted" : g ? "text-secondary" : "text-[#6f7f8d]")}>
-          {g?.state === "pre" ? <Tag bg={C.blueDim} fg={C.blue}>TODAY</Tag> : null}
-          {!g ? <Tag bg={C.surface3} fg="var(--secondary)" className="border-[#2f3d49] opacity-60">NO GAME</Tag> : null}
-          {t ? <span>{g?.state === "post" ? t.text.replace(/ · [WL]$/, "") : t.text}</span> : null}
-          {result ? <span className={cn("font-extrabold", result === "W" ? "text-accent" : "text-[#ff5a6a]")}>{result}</span> : null}
-          {t?.score ? <span className={cn(NUM, !live && "text-secondary")}>{t.score}</span> : null}
+        <div className="mt-1 flex h-4.5 items-center gap-1.5 overflow-hidden whitespace-nowrap t-12">
+          <GameChip g={g} />
+          {g ? <span className="text-secondary">{g.opp}</span> : null}
+          {g?.state === "pre" ? <span className="text-secondary">· {g.time}</span> : null}
+          {g?.state === "in" ? <span className="font-bold text-accent">· {g.clock}</span> : null}
+          {g && g.state !== "pre" ? <span className={cn(NUM, "t-13 leading-none text-secondary")}>{g.us}-{g.them}</span> : null}
           {r.line?.dd ? <DD /> : null}
         </div>
         <div className="mt-1.5">
@@ -896,9 +919,6 @@ function SecHead({ title, count }: { title: string; count: string }) {
 
 const asRow = (s: Starter): RosterRow => ({ slot: s.slot, name: s.name, id: s.id, team: s.team, pos: s.pos, proj: s.proj, game: s.game, line: s.line });
 
-const IL_ROW: RosterRow = {
-  slot: "IR", name: "Dejounte Murray", id: 3907497, team: "NOP", pos: "PG", proj: 0, game: null,
-};
 const TAXI_ROW: RosterRow = {
   slot: "TAXI", name: "Dylan Harper", id: 5037871, team: "SAS", pos: "PG/SG", proj: 24.8,
   game: { state: "in", opp: "@ HOU", ...SAS_HOU, us: 71, them: 66 }, line: box(14, 3, 6, 1, 2, 2, 2, 2, 3, 1, 0, 1, 1),
@@ -907,7 +927,7 @@ const TAXI_ROW: RosterRow = {
 /** The daily lineup: starters by slot, then the injured list and the taxi squad, where nobody scores. */
 export function TpdlTeam() {
   return (
-    <Surface w={460} brand="tpdl" label={`TPDL team screen. Today's starters by lineup slot with live and final lines, ${fp(LEFT.today)} points so far, then the long-term injured list and the taxi squad.`} className={SCREEN}>
+    <Surface w={460} brand="tpdl" label={`TPDL team screen. Today's starters by lineup slot with live and final lines, ${fp(LEFT.today)} points so far, then an empty long-term injured list and the taxi squad.`} className={SCREEN}>
       <div className="px-3 pb-4 pt-2">
         <div className="mb-1.5 flex items-end justify-between pb-1.5 pt-2">
           <div>
@@ -934,9 +954,13 @@ export function TpdlTeam() {
             <PlayerLine key={s.name} r={asRow(s)} />
           ))}
         </div>
-        <SecHead title="Long-term injured list" count="1/1" />
+        {/* Empty on purpose: no real player is ever shown with an injury made up for a sample. */}
+        <SecHead title="Long-term injured list" count="0/1" />
         <div className={CARD}>
-          <PlayerLine r={IL_ROW} />
+          <div className="flex items-center gap-2 px-2.5 py-2.5">
+            <SlotChip slot="IR" row />
+            <span className="t-14 text-muted">Empty</span>
+          </div>
         </div>
         <SecHead title="Taxi squad" count="1/1" />
         <div className={CARD}>
@@ -1046,18 +1070,20 @@ export function TpdlLottery() {
 
 /* ─── league: standings and trades ────────────────────────────────────────── */
 
-/* Three weeks in. Every week is two results, the opponent and the league median, so each team has played six. */
-const STANDINGS: { t: Team; w: number; l: number; pf: number }[] = [
-  { t: T.dunk, w: 5, l: 1, pf: 4512.4 },
-  { t: T.heat, w: 5, l: 1, pf: 4391.0 },
-  { t: T.net, w: 4, l: 2, pf: 4446.7 },
-  { t: T.board, w: 4, l: 2, pf: 4280.3 },
-  { t: T.brick, w: 3, l: 3, pf: 4301.9 },
-  { t: T.moon, w: 3, l: 3, pf: 4188.5 },
-  { t: T.tip, w: 3, l: 3, pf: 4102.2 },
-  { t: T.glass, w: 2, l: 4, pf: 4015.8 },
-  { t: T.fast, w: 1, l: 5, pf: 3902.6 },
-  { t: T.air, w: 0, l: 6, pf: 3744.1 },
+/* Three weeks in. Every week is two results, the opponent and the league median, so each team has played six.
+   `pa` is points against and `max` is Max PF, what the best lineup every day would have scored. */
+const WEEKS = 3;
+const STANDINGS: { t: Team; w: number; l: number; pf: number; pa: number; max: number }[] = [
+  { t: T.dunk, w: 5, l: 1, pf: 4512.4, pa: 4102.9, max: 4790.2 },
+  { t: T.heat, w: 5, l: 1, pf: 4391.0, pa: 4018.6, max: 4702.6 },
+  { t: T.net, w: 4, l: 2, pf: 4446.7, pa: 4188.4, max: 4681.3 },
+  { t: T.board, w: 4, l: 2, pf: 4280.3, pa: 4096.7, max: 4633.9 },
+  { t: T.brick, w: 3, l: 3, pf: 4301.9, pa: 4257.0, max: 4755.4 },
+  { t: T.moon, w: 3, l: 3, pf: 4188.5, pa: 4231.2, max: 4420.8 },
+  { t: T.tip, w: 3, l: 3, pf: 4102.2, pa: 4190.3, max: 4518.9 },
+  { t: T.glass, w: 2, l: 4, pf: 4015.8, pa: 4301.5, max: 4311.2 },
+  { t: T.fast, w: 1, l: 5, pf: 3902.6, pa: 4219.4, max: 4402.0 },
+  { t: T.air, w: 0, l: 6, pf: 3744.1, pa: 4279.5, max: 4167.3 },
 ];
 const BYES = 2;
 const PLAYOFF_TEAMS = 6;
@@ -1113,11 +1139,40 @@ function Prize({ amount }: { amount: number }) {
   );
 }
 
-/** `rows` shows the top of the table only and leaves the card open at the bottom, ending on the playoff line. */
+/** tpdl: `rankColor` in src/lib/colors.ts: a place in the league as a colour, green through amber to red. */
+function rankColor(place: number, mostIsBad = false) {
+  const n = STANDINGS.length;
+  const t = (mostIsBad ? n - place : place - 1) / (n - 1);
+  return t <= 0.5 ? `color-mix(in oklab, ${C.amber} ${Math.round(t * 200)}%, var(--accent))` : `color-mix(in oklab, ${C.red} ${Math.round((t - 0.5) * 200)}%, ${C.amber})`;
+}
+
+type Line = (typeof STANDINGS)[number];
+/** The six numbers beside each team, in the order the app sets them. Points against is the one where the most is the worst. */
+const STATS: { label: string; of: (s: Line) => number; text?: (v: number) => string; bad?: boolean }[] = [
+  { label: "PF", of: (s) => s.pf },
+  { label: "Avg", of: (s) => s.pf / WEEKS },
+  { label: "Max", of: (s) => s.max },
+  { label: "PA", of: (s) => s.pa, bad: true },
+  { label: "Net", of: (s) => (s.pf - s.pa) / WEEKS, text: (v) => `${v > 0 ? "+" : v < 0 ? "\u2212" : ""}${fp(Math.abs(v))}` },
+  { label: "Eff", of: (s) => (s.pf / s.max) * 100, text: (v) => `${v.toFixed(1)}%` },
+];
+
+/** tpdl: `Stat` in src/app/(app)/league/LeagueView.tsx: a number in the colour of its place, with the place in brackets. */
+function StandingStat({ stat, s }: { stat: (typeof STATS)[number]; s: Line }) {
+  const v = stat.of(s);
+  const place = 1 + STANDINGS.filter((x) => stat.of(x) > v).length;
+  return (
+    <span className="flex items-center whitespace-nowrap">
+      <span className="w-6 flex-none t-10 font-bold leading-none text-muted">{stat.label}</span>
+      <span className={cn(NUM, "w-11 flex-none text-right t-13 leading-none")} style={{ color: rankColor(place, stat.bad) }}>{(stat.text ?? fp)(v)}</span>
+      <span className={cn(NUM, "flex-none pl-0.5 t-10 font-semibold leading-none text-muted")}>({place})</span>
+    </span>
+  );
+}
+
+/** `rows` shows the top of the table only and leaves the card open at the bottom. */
 function StandingsBody({ rows }: { rows?: number }) {
-  const cols = { gridTemplateColumns: `${px(22)} 1fr ${px(46)} ${px(34)} ${px(62)}` } as CSSProperties;
   const list = rows ? STANDINGS.slice(0, rows) : STANDINGS;
-  const best = Math.max(...STANDINGS.map((s) => s.w - s.l));
   return (
     <div className="px-3 pt-3">
       <div className="mb-2.5 flex items-center justify-between px-1">
@@ -1127,43 +1182,36 @@ function StandingsBody({ rows }: { rows?: number }) {
         </span>
       </div>
       <div className={cn("overflow-hidden border border-line bg-card", rows ? "border-b-0" : "r-14")} style={rows ? { borderRadius: `${px(14)} ${px(14)} 0 0` } : undefined}>
-        <div className="grid items-center border-b border-line bg-raised px-3 py-2 t-10 font-bold uppercase tracking-[0.09em] text-secondary" style={cols}>
-          <span className="text-center">#</span>
-          <span className="pl-2.5">Team</span>
-          <span className="text-center">Record</span>
-          <span className="text-center">GB</span>
-          <span className="text-center">PF</span>
-        </div>
-        {list.map((s, i) => {
-          const gb = (best - (s.w - s.l)) / 2;
-          return (
-            <div key={s.t.name}>
-              {i === BYES ? <CutLine label="bye line" color="var(--accent)" /> : null}
-              {i === PLAYOFF_TEAMS ? <CutLine label="playoff line" color={C.red} /> : null}
-              <div className={cn("grid items-center px-3 py-2.5", i > 0 && "border-t border-line", s.t === T.net && "bg-[rgba(34,229,138,0.14)]")} style={cols}>
-                <span className={cn(NUM, "text-center t-15 text-secondary")}>{i + 1}</span>
-                <span className="flex min-w-0 items-center gap-2.5 pr-2">
-                  <Avatar t={s.t} size={34} />
-                  <span className="min-w-0 whitespace-nowrap t-14.5 font-bold leading-[1.15]">{s.t.name}</span>
+        {list.map((s, i) => (
+          <div key={s.t.name}>
+            {i === BYES ? <CutLine label="bye line" color="var(--accent)" /> : null}
+            {i === PLAYOFF_TEAMS ? <CutLine label="playoff line" color={C.red} /> : null}
+            <div className={cn("flex items-center gap-2 px-3 py-2.5", i > 0 && "border-t border-line", s.t === T.net && "bg-[rgba(34,229,138,0.14)]")}>
+              <span className={cn(NUM, "w-5 flex-none text-center t-15 text-secondary")}>{i + 1}</span>
+              <Avatar t={s.t} size={32} />
+              <div className="grid min-w-0 flex-1 grid-cols-3 items-center gap-y-1.25">
+                <span className="col-span-2 flex h-5.5 min-w-0 items-center gap-1.5 pr-1.5">
+                  <span className="whitespace-nowrap t-15 font-bold leading-[1.15]">{s.t.name}</span>
                   {i === 0 ? <Prize amount={SEED_PRIZE} /> : null}
                 </span>
-                <span className={cn(NUM, "text-center t-16")}>{s.w}-{s.l}</span>
-                <span className={cn(NUM, "text-center t-14 text-secondary")}>{gb > 0 ? (Number.isInteger(gb) ? gb : gb.toFixed(1)) : "–"}</span>
-                <span className={cn(NUM, "whitespace-nowrap text-center t-15 text-secondary")}>{fp(s.pf)}</span>
+                <span className={cn(NUM, "w-17 text-right t-16 leading-none")}>{s.w}-{s.l}</span>
+                {STATS.map((x) => (
+                  <StandingStat key={x.label} stat={x} s={s} />
+                ))}
               </div>
             </div>
-          );
-        })}
+          </div>
+        ))}
         {rows === PLAYOFF_TEAMS ? <CutLine label="playoff line" color={C.red} /> : null}
       </div>
     </div>
   );
 }
 
-/** League standings: seed, record, games back and points for, with the bye line and the playoff line drawn in. */
+/** League standings: seed, record and six numbers a team, each in the colour of its place, with the bye line drawn in. */
 export function TpdlLeague() {
   return (
-    <Surface w={450} brand="tpdl" label="TPDL league screen, standings tab. Ten teams by record with games back and points for. A bye line sits under the top two seeds and a playoff line under the sixth." className="bg-[#05080b]">
+    <Surface w={450} brand="tpdl" label="TPDL league screen, standings tab. Each team has its record, points for, weekly average, Max PF, points against, average margin and lineup efficiency, coloured by its place in the league from green to red. A bye line sits under the top two seeds." className="bg-[#05080b]">
       <PhoneTile>
         <LeagueTop active="Standings" />
         <StandingsBody rows={PLAYOFF_TEAMS} />
@@ -1236,7 +1284,7 @@ function TradeCard({ t }: { t: Trade }) {
               return (
                 <div key={x} className="font-semibold">
                   <span className="whitespace-nowrap">{pick}</span>
-                  {prot ? <span className="whitespace-nowrap"> (top-{prot}</span> : null}
+                  {prot ? <> <span className="whitespace-nowrap">(top-{prot}</span></> : null}
                 </div>
               );
             })}
@@ -1325,17 +1373,16 @@ const LOG: LogGame[] = [
 const GAMES_PLAYED = 21;
 /* The last five is the mean of the five games in the log, as the page computes it. */
 const WINDOWS: [string, number][] = [
-  ["Season", 55.2],
-  ["Last 30d", 56.9],
+  ["Season", 60.4],
+  ["Last 30d", 61.8],
   ["Last 5g", LOG.reduce((a, g) => a + g.line.fpts, 0) / LOG.length],
-  ["ROS proj.", 54.6],
-  ["25-26", 52.9],
+  ["25-26", 67.7],
 ];
 
-/** A player's page: where he ranks, his fantasy points per game over five windows, and the game log. */
+/** A player's page: where he ranks, his fantasy points per game over four windows, and the game log. */
 export function TpdlPlayer() {
   return (
-    <Surface w={420} brand="tpdl" label="TPDL player page for Shai Gilgeous-Alexander. His season rank, fantasy points per game across the season, the last 30 days and the last five games, then the game log with each box score line and its fantasy points." className={SCREEN}>
+    <Surface w={420} brand="tpdl" label="TPDL player page for Shai Gilgeous-Alexander. His season rank, fantasy points per game across the season, the last 30 days, the last five games and last season, then the game log with each box score line and its fantasy points." className={SCREEN}>
       <div className="pb-4">
         <div className="flex items-center gap-2 border-b border-line px-3 py-2">
           <span className="flex h-10 w-10 flex-none items-center justify-center r-999 border border-[#2f3d49] bg-raised">
@@ -1347,6 +1394,18 @@ export function TpdlPlayer() {
           </div>
         </div>
         <div className="flex flex-col gap-3 px-3 pt-3">
+          {/* the top of the card is his team: its two colours on a diagonal, settling into the card's dark under the text */}
+          <div className={cn(CARD, "flex overflow-hidden")} style={{ background: `linear-gradient(125deg in oklab, color-mix(in oklab, ${NBA.OKC[0]} 82%, #141c26) 22%, color-mix(in oklab, ${NBA.OKC[1]} 72%, #141c26) 54%, #141c26 88%)` }}>
+            <Headshot league="nba" id={4278073} className="h-30 w-37 self-end bg-transparent" />
+            <div className="min-w-0 flex-1 self-center py-3 pl-1 pr-3">
+              <div className="whitespace-nowrap t-10.5 font-bold uppercase tracking-[0.06em] text-white/80">Oklahoma City Thunder</div>
+              <div className={cn(DISPLAY, "mt-1 t-21 leading-none")}>PG · #2</div>
+              <div className="mt-2.5 flex items-center gap-2 t-13 font-bold">
+                <Avatar t={T.dunk} size={22} />
+                {T.dunk.name}
+              </div>
+            </div>
+          </div>
           <div className={cn(CARD, "overflow-hidden")}>
             <div className={cn(LABEL, "flex justify-between border-b border-line px-3 py-2 t-10.5")}>
               <span>Fantasy points</span>
@@ -1361,7 +1420,7 @@ export function TpdlPlayer() {
               ))}
             </div>
             <div className={cn(LABEL, "px-3 pt-2.5 t-10")}>Per game</div>
-            <div className="grid grid-cols-5 px-2 pb-2.5 pt-1.5 text-center">
+            <div className="grid grid-cols-4 px-2 pb-2.5 pt-1.5 text-center">
               {WINDOWS.map(([l, v], i) => (
                 <div key={l}>
                   <div className={cn(NUM, "leading-none", i === 0 ? "t-24" : "t-20 text-secondary")}>{v.toFixed(1)}</div>
@@ -1372,7 +1431,7 @@ export function TpdlPlayer() {
           </div>
           <div className={cn(CARD, "overflow-hidden")}>
             <div className={cn(LABEL, "border-b border-line px-3 py-2 t-10.5")}>Game log</div>
-            {LOG.slice(0, 3).map((g) => {
+            {LOG.slice(0, 2).map((g) => {
               const won = g.us > g.them;
               const l = g.line;
               return (
@@ -1416,6 +1475,147 @@ export function TpdlPlayer() {
   );
 }
 
+/* ─── compare: careers on one chart (tpdl: src/app/(app)/compare, CareerPlot.tsx) ── */
+
+/* Real careers through 2025-26: fantasy points a game in the league's scoring, worked out from ESPN's season totals.
+   Each season is [age on February 1, points a game, games]. */
+const CAREERS: { name: [string, string]; id: number; tone: string; seasons: [number, number, number][] }[] = [
+  { name: ["Nikola", "Jokic"], id: 3112335, tone: "#3b82f0", seasons: [[20, 32.2, 80], [21, 50.6, 73], [22, 57.2, 75], [23, 62.2, 80], [24, 59.1, 73], [25, 74.2, 72], [26, 79.1, 74], [27, 75.2, 69], [28, 78.5, 79], [29, 87.0, 70], [30, 83.9, 65]] },
+  { name: ["Giannis", "Antetokounmpo"], id: 3032977, tone: "#c98a00", seasons: [[19, 22.5, 77], [20, 36.2, 81], [21, 49.0, 80], [22, 64.6, 80], [23, 69.5, 75], [24, 75.5, 72], [25, 77.1, 63], [26, 73.1, 61], [27, 76.4, 67], [28, 75.3, 63], [29, 78.4, 73], [30, 78.5, 67], [31, 66.4, 36]] },
+  { name: ["Luka", "Doncic"], id: 3945274, tone: "#ee6a9a", seasons: [[19, 53.9, 72], [20, 72.4, 61], [21, 67.9, 66], [22, 72.3, 65], [23, 77.4, 66], [24, 84.4, 70], [25, 70.3, 50], [26, 78.8, 64]] },
+];
+/** Where the crosshair rests: the latest age all three have reached. */
+const AGE = Math.min(...CAREERS.map((c) => c.seasons[c.seasons.length - 1][0]));
+const atAge = (c: (typeof CAREERS)[number], age: number) => c.seasons.find((s) => s[0] === age);
+
+function Seg({ items, on }: { items: string[]; on: number }) {
+  return (
+    <div className="flex gap-0.75 r-12 border border-line bg-raised p-0.75">
+      {items.map((k, i) => (
+        <span key={k} className={cn("flex h-7.5 flex-auto items-center justify-center whitespace-nowrap r-9 px-1.5 t-11.5 font-extrabold", i === on ? "text-accent" : "text-muted")} style={i === on ? { background: C.greenDim, boxShadow: `inset 0 0 0 ${px(1.5)} var(--accent)` } : undefined}>
+          {k}
+        </span>
+      ))}
+    </div>
+  );
+}
+
+function CareerPlot() {
+  const W = 396, H = 250, L = 34, R = 36, TOP = 14, B = 26;
+  const [x0, x1] = [19, 31];
+  const sx = (a: number) => L + 10 + ((a - x0) / (x1 - x0)) * (W - L - R - 10);
+  const sy = (v: number) => H - B - (v / 100) * (H - TOP - B);
+  const size = 22;
+  return (
+    <div className="relative" style={{ width: px(W), height: px(H) }}>
+      <svg viewBox={`0 0 ${W} ${H}`} className="block h-full w-full">
+        {[0, 20, 40, 60, 80, 100].map((v) => (
+          <g key={v}>
+            <line x1={L} x2={W - 12} y1={sy(v)} y2={sy(v)} stroke="var(--line)" />
+            <text x={L - 7} y={sy(v) + 3.5} textAnchor="end" fontSize="10.5" fill="var(--muted)">{v}</text>
+          </g>
+        ))}
+        {Array.from({ length: x1 - x0 + 1 }, (_, i) => x0 + i).filter((a) => a !== AGE).map((a) => (
+          <text key={a} x={sx(a)} y={H - B + 18} textAnchor="middle" fontSize="10.5" fill="var(--muted)">{a}</text>
+        ))}
+        <line x1={sx(AGE)} x2={sx(AGE)} y1={TOP - 6} y2={H - B + 4} stroke={C.muted2} />
+        <rect x={sx(AGE) - 13} y={H - B + 6} width="26" height="17" rx="8.5" fill={C.surface3} />
+        <text x={sx(AGE)} y={H - B + 18} textAnchor="middle" fontSize="10.5" fontWeight="800" fill="var(--ink)">{AGE}</text>
+        {CAREERS.map((c) => (
+          <polyline key={c.id} points={c.seasons.map((s) => `${sx(s[0]).toFixed(1)},${sy(s[1]).toFixed(1)}`).join(" ")} fill="none" stroke={c.tone} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+        ))}
+        {CAREERS.map((c) => (
+          <circle key={c.id} cx={sx(AGE)} cy={sy(atAge(c, AGE)![1])} r="5.5" fill={c.tone} stroke="var(--card)" strokeWidth="2" />
+        ))}
+      </svg>
+      {CAREERS.map((c) => {
+        const [a, v] = c.seasons[c.seasons.length - 1];
+        return (
+          <span key={c.id} className="absolute overflow-hidden r-999 bg-[#232e39]" style={{ left: px(sx(a) + 7), top: px(sy(v) - size / 2), width: px(size), height: px(size), boxShadow: `0 0 0 ${px(2)} ${c.tone}` }}>
+            <Headshot league="nba" id={c.id} className="tpdl-face h-full w-full bg-transparent" />
+          </span>
+        );
+      })}
+    </div>
+  );
+}
+
+/** Three careers on one chart, lined up by age, with each player's number at the crosshair above it and the ages under it. */
+export function TpdlCompare() {
+  const lead = Math.max(...CAREERS.map((c) => atAge(c, AGE)![1]));
+  const cols = { gridTemplateColumns: `${px(64)} repeat(${CAREERS.length}, minmax(0, 1fr))` };
+  const yr = (c: (typeof CAREERS)[number], age: number) => {
+    const last = c.seasons[c.seasons.length - 1][0];
+    const end = 26 - (last - age);
+    return `${end - 1}-${end}`;
+  };
+  return (
+    <Surface w={420} brand="tpdl" label={`TPDL compare screen. The careers of ${CAREERS.map((c) => c.name.join(" ")).join(", ")} as lines on one chart, lined up by age, in fantasy points per game. At ${AGE} they scored ${CAREERS.map((c) => atAge(c, AGE)![1].toFixed(1)).join(", ")}.`} className={SCREEN}>
+      <div className="pb-4">
+        <div className="flex items-center gap-3 border-b border-line px-3 py-2">
+          <span className="flex h-10 w-10 flex-none items-center justify-center r-999 border border-[#2f3d49] bg-raised">
+            <Icon name="back" className="h-4.5 w-4.5" stroke={2.6} />
+          </span>
+          <div className={cn(DISPLAY, "min-w-0 flex-1 t-26 leading-none")}>Compare players</div>
+          <span className="flex h-8 items-center r-999 border border-line bg-raised px-3.5 t-12 font-extrabold text-secondary">+ Add</span>
+        </div>
+        <div className="px-3 pt-3">
+          <div className={cn(CARD, "overflow-hidden")}>
+            <div className="flex gap-1.5 overflow-hidden px-3 pb-2 pt-3">
+              {["FP", "PTS", "REB", "AST", "STL", "BLK", "3PM"].map((k, i) => (
+                <span key={k} className={cn("flex h-8 flex-none items-center r-999 border px-3 t-12 font-extrabold tracking-[0.03em]", i === 0 ? "border-transparent text-accent" : "border-line bg-raised text-secondary")} style={i === 0 ? { background: C.greenDim, boxShadow: `inset 0 0 0 ${px(1.5)} var(--accent)` } : undefined}>
+                  {k}
+                </span>
+              ))}
+            </div>
+            <div className="grid grid-cols-[1.12fr_1fr] gap-2 px-3">
+              <Seg items={["Per game", "Per 36", "Total"]} on={0} />
+              <Seg items={["Age", "NBA yr", "Season"]} on={0} />
+            </div>
+            <div className="flex items-baseline justify-between gap-3 px-3 pt-4">
+              <span className={cn(DISPLAY, "t-19 leading-none")}>Age {AGE}</span>
+              <span className="t-11.5 font-semibold text-muted">Fantasy points per game</span>
+            </div>
+            <div className="grid grid-cols-3 gap-2 px-3 pt-2.5">
+              {CAREERS.map((c) => {
+                const [, v, gp] = atAge(c, AGE)!;
+                return (
+                  <div key={c.id} className="flex min-w-0 flex-col border-l pl-2" style={{ borderColor: c.tone, borderLeftWidth: px(3) }}>
+                    <span className="t-12 font-bold leading-[1.15] text-secondary">{c.name[0]}<br />{c.name[1]}</span>
+                    <span className={cn(NUM, "pt-1 t-23 leading-none", v === lead ? "text-ink" : "text-muted")}>{v.toFixed(1)}</span>
+                    <span className="mt-1 t-10.5 leading-tight text-muted">{yr(c, AGE)}<br />{gp} GP</span>
+                  </div>
+                );
+              })}
+            </div>
+            <CareerPlot />
+          </div>
+          <div className={cn(DISPLAY, "mb-2 mt-4 t-19 leading-none")}>By age</div>
+          <div className={cn(CARD, "overflow-hidden")}>
+            {[AGE, AGE - 1, AGE - 2].map((age, i) => {
+              const best = Math.max(...CAREERS.map((c) => atAge(c, age)![1]));
+              return (
+                <div key={age} className={cn("grid items-center gap-x-1.5 px-3 py-2", i > 0 && "border-t border-line", i === 0 && "bg-raised")} style={cols}>
+                  <span className={cn("t-12 font-bold", i === 0 ? "text-accent" : "text-secondary")}>Age {age}</span>
+                  {CAREERS.map((c) => {
+                    const [, v, gp] = atAge(c, age)!;
+                    return (
+                      <span key={c.id} className="text-center">
+                        <span className={cn(NUM, "block t-16 leading-none", v === best ? "text-ink" : "text-muted")}>{v.toFixed(1)}</span>
+                        <span className="mt-1 block whitespace-nowrap t-10 leading-tight text-muted">{yr(c, age)} · {gp} GP</span>
+                      </span>
+                    );
+                  })}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+    </Surface>
+  );
+}
+
 /* ─── the mark (tpdl: src/lib/ogCard.tsx, the card it sends when a link is shared) ── */
 
 export function TpdlMark() {
@@ -1447,7 +1647,7 @@ export const SURFACES: SurfaceDef[] = [
     id: "tpdl-team",
     title: "Daily lineup",
     caption:
-      "Lineups are set by the day. Each row is one roster spot with the player's game and box score line, and one tap fills every slot with the highest projected players who have a game. Injured list and taxi squad players stay on the roster but do not score.",
+      "Lineups are set by the day. Each row is one roster spot with the player's game and box score line, on his NBA team's two colours, and one tap finds the best lineup the roster can field, solved exactly. Injured list and taxi squad players stay on the roster but do not score.",
     tile: TpdlTeam,
   },
   {
@@ -1461,7 +1661,7 @@ export const SURFACES: SurfaceDef[] = [
     id: "tpdl-league",
     title: "Standings",
     caption:
-      "Every week counts twice, once against the opponent and once against the league median score. The top six make the playoffs and the top two seeds skip the first round. Trades can carry players, picks, pick protections and swap rights.",
+      "Every week counts twice, once against the opponent and once against the league median. Each number is coloured by its place in the league. Max is what the best lineup every day would have scored and Eff is how much of it the team got. Trades can carry players, picks, protections and swap rights.",
     tile: TpdlLeague,
     full: TpdlLeagueFull,
   },
@@ -1469,8 +1669,15 @@ export const SURFACES: SurfaceDef[] = [
     id: "tpdl-player",
     title: "Player page",
     caption:
-      "Where a player ranks in the league's scoring, his fantasy points per game over the season, the last 30 days and the last five games, and every game with its box score line. The rest-of-season figure blends ESPN's projection with what he has done so far.",
+      "Where a player ranks in the league's scoring, his fantasy points per game over the season, the last 30 days, the last five games and last season, and every game with its box score line. The top of the page takes his NBA team's colours.",
     tile: TpdlPlayer,
+  },
+  {
+    id: "tpdl-compare",
+    title: "Compare",
+    caption:
+      "Up to four careers on one chart, lined up by age, by NBA year or by season, for any stat per game, per 36 minutes or in total. Hold and slide to read any season. These are three real careers through 2025-26, in the league's own scoring.",
+    tile: TpdlCompare,
   },
   {
     id: "tpdl-mark",

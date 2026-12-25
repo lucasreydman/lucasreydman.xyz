@@ -779,14 +779,159 @@ export function FbiPlayer() {
   );
 }
 
+/* ─── Start / Sit ─────────────────────────────────────────────────────────── */
+
+/*
+  A points league, one night, two seats for three players. The projections are
+  samples. The rest follows from them the way lib/start-sit/calc.ts works it
+  out: the call is the last starter against the first man out, on the game
+  spread in lib/daily/model.ts (4.091 x points^0.284), and `best` is how often
+  each lands in the top two over 20,000 draws. 59% is a Lean (55 to 65).
+*/
+const SIT_CALL = { band: "Lean", detail: "Closest call: White over Daniels, 59%" };
+const SIT = [
+  { id: 4566434, name: "Franz Wagner", team: "ORL", pos: "SF", rank: 31, game: "vs CHA", tip: "7:00 PM ET", fp: 39.4, min: 33.6, matchup: 2.4, best: 76, start: true },
+  { id: 3078576, name: "Derrick White", team: "BOS", pos: "SG", rank: 36, game: "@ PHI", tip: "7:30 PM ET", fp: 36.9, min: 33.9, matchup: -1.2, best: 70, start: true },
+  { id: 4869342, name: "Dyson Daniels", team: "ATL", pos: "SG", rank: 48, game: "vs SAC", tip: "7:30 PM ET", fp: 33.2, min: 33.1, matchup: 3.1, best: 54, start: false },
+];
+const LEAN = "#e0a93b";
+
+function SitVerdict({ wide }: { wide?: boolean }) {
+  const starters = SIT.filter((p) => p.start);
+  return (
+    <div
+      className={cn("r-2 border border-accent/55 border-l-accent bg-[linear-gradient(100deg,rgba(201,169,97,0.13)_0%,transparent_70%)] bg-card", wide ? "flex items-center gap-5 px-5 py-4.5" : "p-3.5")}
+      style={{ borderLeftWidth: "calc(var(--px) * 4)" }}
+    >
+      <div className="flex min-w-0 flex-1 items-center gap-3">
+        <span className="flex shrink-0 gap-1.5">
+          {starters.map((p) => (
+            <Face key={p.id} id={p.id} className={wide ? "h-14 w-14" : "h-11 w-11"} />
+          ))}
+        </span>
+        <span className="min-w-0">
+          <span className="block t-12 font-bold uppercase leading-none text-accent">Start</span>
+          <span className={cn("mt-1.5 block font-display uppercase leading-[1.02] text-ink", wide ? "t-24" : "t-21")}>
+            {starters.map((p) => p.name).join(" and ")}
+          </span>
+        </span>
+      </div>
+      <div className={cn("flex", wide ? "shrink-0 flex-col items-end gap-1.5" : "mt-3 items-center gap-2.5")}>
+        <span className="flex h-7 shrink-0 items-center r-2 border px-3 t-13 font-bold" style={{ color: LEAN, borderColor: `${LEAN}73`, background: `${LEAN}29` }}>
+          {SIT_CALL.band}
+        </span>
+        <span className={cn("font-semibold text-ink", wide ? "t-14" : "t-12")}>{SIT_CALL.detail}</span>
+      </div>
+    </div>
+  );
+}
+
+function SitCard({ p }: { p: (typeof SIT)[number] }) {
+  const tiles: [string, string, string][] = [
+    ["Proj FP", p.fp.toFixed(1), p.start ? "#c9a961" : BONE],
+    ["Minutes", p.min.toFixed(1), BONE],
+    ["Matchup", signed(p.matchup, 1, "%"), p.matchup < 0 ? NEG_SOFT : p.start ? "#c9a961" : BONE],
+  ];
+  return (
+    <div
+      className={cn("r-2 border bg-card px-4 pb-4 pt-3", p.start ? "border-accent/50 bg-[linear-gradient(180deg,rgba(201,169,97,0.09)_0%,transparent_55%)]" : "border-line")}
+      style={{ borderTopWidth: "calc(var(--px) * 3)", borderTopColor: p.start ? "#c9a961" : ASH_DIM }}
+    >
+      <div className="flex items-center justify-between">
+        <span className={cn("flex h-6 items-center r-2 border px-2.5 t-12 font-extrabold uppercase leading-none", p.start ? "border-accent bg-accent text-accent-ink" : "border-line text-muted")}>
+          {p.start ? "Start" : "Sit"}
+        </span>
+        <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 text-muted" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
+          <path d="M18 6 6 18M6 6l12 12" />
+        </svg>
+      </div>
+      <div className="mt-2.5 flex items-center gap-3">
+        <Face id={p.id} className={cn("h-15 w-15 shrink-0", !p.start && "opacity-80")} />
+        <span className="min-w-0">
+          <span className="block font-display t-21 uppercase leading-[1.05] text-ink">{p.name}</span>
+          <span className="mt-1.5 flex gap-1.5 t-12 leading-none text-muted">
+            {p.team} <span>{p.pos}</span> <span className="font-mono text-ink">#{p.rank}</span>
+          </span>
+        </span>
+      </div>
+      <p className="mt-3 flex items-center gap-2.5 r-2 border border-line px-2.5 py-2 t-12 leading-none text-muted">
+        <span className="font-bold text-ink">{p.game}</span>
+        {p.tip}
+      </p>
+      <div className="mt-2.5 grid grid-cols-3 gap-2">
+        {tiles.map(([label, value, color]) => (
+          <span key={label} className="r-2 border border-line px-2 py-2 leading-none">
+            <span className="block t-11 font-semibold text-muted">{label}</span>
+            <span className="mt-1.5 block whitespace-nowrap font-display t-20" style={{ color }}>
+              {value}
+            </span>
+          </span>
+        ))}
+      </div>
+      <p className="mt-3 flex justify-between t-12 leading-none text-muted">
+        In your best 2 <span className="font-mono font-semibold text-ink">{p.best}%</span>
+      </p>
+      <span className="mt-2 block h-1.5 overflow-hidden r-3 bg-[rgba(138,134,128,0.2)]">
+        <span className="block h-full r-3" style={{ width: `${p.best}%`, background: p.start ? "#c9a961" : ASH_DIM }} />
+      </span>
+    </div>
+  );
+}
+
+const SIT_LABEL =
+  "FBI Basketball Start / Sit for one night in a points league, two of three to start: Franz Wagner and Derrick White start, Dyson Daniels sits. The call is a lean, White over Daniels at 59%.";
+
+/** Start / Sit as a phone shows it: the call, then the two players it was closest between. */
+export function FbiStartSitTile() {
+  return (
+    <Surface w={400} brand="fbi" label={SIT_LABEL} className="bg-ground">
+      <div className="px-5 pb-5 pt-6">
+        <PageHead eyebrow="Redraft" className="t-25">
+          START <span className="text-muted">/</span> <span className="text-accent">SIT</span>
+        </PageHead>
+        <Switch options={["Daily changes", "Weekly changes"]} on={0} className="mt-4 [&>span]:h-7 [&>span]:px-3 [&>span]:t-12" />
+        <div className="mt-4 flex flex-col gap-3">
+          <SitVerdict />
+          <SitCard p={SIT[1]} />
+          <SitCard p={SIT[2]} />
+        </div>
+      </div>
+    </Surface>
+  );
+}
+
+/** The whole page: the league's rhythm, the call, and a card a player. */
+export function FbiStartSit() {
+  return (
+    <Surface w={900} brand="fbi" label={SIT_LABEL} className="bg-ground">
+      <div className="px-8 pb-8 pt-8">
+        <div className="flex items-end justify-between">
+          <PageHead eyebrow="Redraft" className="t-38">
+            START <span className="text-muted">/</span> <span className="text-accent">SIT</span>
+          </PageHead>
+          <Switch options={["Daily changes", "Weekly changes"]} on={0} className="[&>span]:h-8 [&>span]:px-3.5 [&>span]:t-13" />
+        </div>
+        <div className="mt-6">
+          <SitVerdict wide />
+        </div>
+        <div className="mt-4 grid grid-cols-3 gap-3.5">
+          {SIT.map((p) => (
+            <SitCard key={p.id} p={p} />
+          ))}
+        </div>
+      </div>
+    </Surface>
+  );
+}
+
 /* ─── Season Ticket cards ─────────────────────────────────────────────────── */
 
 /* lib/auth/tiers.ts for names, contracts and prices; components/paywall/card-theme.ts for the dress. */
 const CARDS = [
   { id: "white", name: "White Card", contract: "Two-Way Deal", covers: "The board", price: "Free", ink: BONE, chip: "rgba(245,241,232,0.10)", face: "#101012", edge: "#2a2a30", move: "group-hover/tile:-translate-y-4 group-hover/tile:-rotate-2" },
-  { id: "black", name: "Black Card", contract: "Free Agent", covers: "Redraft", price: "$15", ink: BONE, chip: "rgba(245,241,232,0.10)", face: "#0a0a0b", edge: "rgba(245,241,232,0.30)", move: "group-hover/tile:-translate-y-2.5 group-hover/tile:rotate-1" },
-  { id: "gold", name: "Gold Card", contract: "Bird Rights", covers: "Dynasty", price: "$15", ink: "#c9a961", chip: "rgba(201,169,97,0.15)", face: "#141416", edge: "rgba(201,169,97,0.55)", move: "group-hover/tile:-translate-y-1 group-hover/tile:-rotate-1" },
-  { id: "diamond", name: "Diamond Card", contract: "Supermax Contract", covers: "Everything", price: "$25", ink: "#a9ddf0", chip: "rgba(169,221,240,0.15)", face: "linear-gradient(135deg, rgba(215,240,250,0.14) 0%, rgba(20,20,22,1) 42%, rgba(95,168,199,0.22) 100%), #141416", edge: "#a9ddf0", move: "" },
+  { id: "black", name: "Black Card", contract: "Free Agent", covers: "Redraft", price: "$9", ink: BONE, chip: "rgba(245,241,232,0.10)", face: "#0a0a0b", edge: "rgba(245,241,232,0.30)", move: "group-hover/tile:-translate-y-2.5 group-hover/tile:rotate-1" },
+  { id: "gold", name: "Gold Card", contract: "Bird Rights", covers: "Dynasty", price: "$9", ink: "#c9a961", chip: "rgba(201,169,97,0.15)", face: "#141416", edge: "rgba(201,169,97,0.55)", move: "group-hover/tile:-translate-y-1 group-hover/tile:-rotate-1" },
+  { id: "diamond", name: "Diamond Card", contract: "Supermax Contract", covers: "Everything", price: "$15", ink: "#a9ddf0", chip: "rgba(169,221,240,0.15)", face: "linear-gradient(135deg, rgba(215,240,250,0.14) 0%, rgba(20,20,22,1) 42%, rgba(95,168,199,0.22) 100%), #141416", edge: "#a9ddf0", move: "" },
 ];
 
 function CardFace({ card, front }: { card: (typeof CARDS)[number]; front?: boolean }) {
@@ -817,7 +962,7 @@ function CardFace({ card, front }: { card: (typeof CARDS)[number]; front?: boole
       {front && (
         <>
           <p className="mt-3 t-11 text-muted">
-            <span className="font-semibold text-ink">One-time</span> · access through April 30, 2027
+            <span className="font-semibold text-ink">One-time</span> · access through May 1, 2027
           </p>
           <span className="mt-3 flex h-10 items-center justify-center r-2 t-13 font-semibold text-[#0a0a0b]" style={{ background: card.ink }}>
             Get the Diamond Card
@@ -841,7 +986,7 @@ function CardFace({ card, front }: { card: (typeof CARDS)[number]; front?: boole
 /** The four cards, stacked like a hand. They spread a little when the tile is hovered. */
 export function FbiCards() {
   return (
-    <Surface w={400} brand="fbi" label="The four FBI Season Ticket cards: White, free; Black, 15 dollars; Gold, 15 dollars; Diamond, 25 dollars." className="bg-ground">
+    <Surface w={400} brand="fbi" label="The four FBI Season Ticket cards: White, free; Black, 9 dollars; Gold, 9 dollars; Diamond, 15 dollars." className="bg-ground">
       <div className="px-5 pb-6 pt-6">
         <p className="t-11 font-medium text-accent">FBI Season Ticket</p>
         <h3 className="mt-1.5 font-display t-25 leading-none tracking-[0.02em] text-ink">PICK YOUR CARD</h3>
@@ -880,7 +1025,7 @@ export function FbiCards() {
   stage time, placed where it ran.
 */
 const ENGINE_RUN = {
-  date: "2026-11-11",
+  date: "2026-12-24",
   wallMs: 101_300,
   stages: [
     { stage: "ingest-gamelogs", ms: 21_400, note: "11 games · 236 rows" },
@@ -888,7 +1033,7 @@ const ENGINE_RUN = {
     { stage: "ingest-depthcharts", ms: 6_800, note: "30 teams · 517 rows" },
     { stage: "team-self-heal", ms: 420, note: "541 checked · 1 updated" },
     { stage: "load-inputs", ms: 9_600, note: "538 players · 3,612 log rows" },
-    { stage: "project", ms: 2_900, note: "538 rows · ros-v48" },
+    { stage: "project", ms: 2_900, note: "538 rows · ros-v55" },
     { stage: "adjust", ms: 48_300, note: "40 players read · 40 valid" },
     { stage: "persist", ms: 5_100, note: "538 rows · snapshot written" },
   ],
@@ -1641,6 +1786,14 @@ export const SURFACES: SurfaceDef[] = [
       "Put players on each side and the calculator plays both rosters out before and after the deal. The verdict is the change in the chance to win a week, with each category's chance before and after.",
     tile: FbiTradeTile,
     full: FbiTrade,
+  },
+  {
+    id: "fbi-start-sit",
+    title: "Start / Sit",
+    caption:
+      "Who to start for one night or a whole week, on the league's own scoring. The call comes with how sure it is, and each player shows how often he lands among the best starters when the night is played out 20,000 times.",
+    tile: FbiStartSitTile,
+    full: FbiStartSit,
   },
   {
     id: "fbi-player",

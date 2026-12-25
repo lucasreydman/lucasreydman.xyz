@@ -1,5 +1,6 @@
 import Image from "next/image";
 import type { Brand } from "@/content/types";
+import { FandexMark } from "@/components/surfaces/fandex-mark";
 
 /**
  * Each project's name, set the way its own app sets it: the real mark beside
@@ -42,13 +43,10 @@ export function Wordmark({ brand }: { brand: Brand }) {
       );
     case "fandex":
       return (
-        <span className="flex items-center gap-[0.3em]">
-          {/* The pennant, drawn as the product's header draws it: the mark for a title. */}
-          <svg viewBox="0 0 10 10" className="h-[1.35em] w-[1.35em] text-accent" aria-hidden="true">
-            <path d="M1 0.5v9" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" fill="none" />
-            <path d="M1.6 1.2 9.4 3.6 1.6 6z" fill="currentColor" />
-          </svg>
-          <span className="font-display text-[2em] font-semibold leading-none tracking-[0.01em] [font-stretch:68%]">Fandex</span>
+        <span className="flex items-center gap-[0.5em]">
+          {/* The product's own mark: a horseshoe of seats around a pitch. */}
+          <FandexMark className="h-[2.1em] w-[2.1em]" />
+          <span className="font-display text-[1.6em] font-black leading-none tracking-[-0.02em]">Fandex</span>
         </span>
       );
     case "playcaller":
@@ -60,9 +58,10 @@ export function Wordmark({ brand }: { brand: Brand }) {
       );
     case "lineup-lab":
       return (
-        <span className="flex items-center gap-[0.45em]">
-          <Image src="/brand/lineup-lab/icon.svg" alt="" width={64} height={64} unoptimized className="h-[1.6em] w-[1.6em]" />
-          <span className="font-display text-[1.4em] font-semibold leading-none tracking-[-0.01em]">Lineup Lab</span>
+        <span className="flex items-center gap-[0.4em]">
+          {/* The football flask, and the name with a football's laces for the I. */}
+          <Image src="/brand/lineup-lab/logo.svg" alt="" width={200} height={200} unoptimized className="h-[2.5em] w-[2.5em]" />
+          <Image src="/brand/lineup-lab/wordmark.svg" alt="" width={886} height={114} unoptimized className="h-[1.35em] w-auto" />
         </span>
       );
     case "sharprfi":
@@ -81,6 +80,15 @@ export function Wordmark({ brand }: { brand: Brand }) {
           <span className="font-display text-[1.7em] font-extrabold leading-none tracking-[-0.03em]">Hitlist</span>
         </span>
       );
+    case "hoopiq":
+      return (
+        <span className="flex items-center gap-[0.4em]">
+          <Image src="/brand/hoopiq/ball.svg" alt="" width={64} height={64} unoptimized className="h-[1.8em] w-[1.8em]" />
+          <span className="font-display text-[2em] font-black leading-none [transform:skewX(-8deg)]">
+            HOOP<span className="text-accent">IQ</span>
+          </span>
+        </span>
+      );
     case "blakey":
       return (
         <span className="flex items-center gap-[0.45em]">
@@ -97,10 +105,11 @@ export const HEADING: Record<Brand, string> = {
   glue: "font-display font-semibold tracking-[0.005em]",
   phantomgm: "font-display font-extrabold tracking-[-0.02em]",
   tpdl: "font-display font-bold uppercase",
-  fandex: "font-display font-semibold [font-stretch:68%]",
+  fandex: "font-display font-extrabold tracking-[-0.01em]",
   playcaller: "font-display font-black uppercase",
-  "lineup-lab": "font-display font-semibold tracking-[-0.01em]",
+  "lineup-lab": "font-display font-bold tracking-[0.005em]",
   sharprfi: "font-display font-bold tracking-[-0.02em]",
   hitlist: "font-display font-bold tracking-[-0.02em]",
+  hoopiq: "font-display font-extrabold uppercase tracking-[0.01em]",
   blakey: "font-display font-bold tracking-[-0.02em]",
 };

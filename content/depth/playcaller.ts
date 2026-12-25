@@ -9,22 +9,22 @@ export const depth: ProjectDepth = {
   features: [
     {
       title: "Moves, the home screen",
-      summary: "One screen for every league: what will run by itself, what is waiting on me, and what is already filed.",
+      summary: "One screen for every league. It answers one question first: does anything need me?",
       items: [
         {
-          name: "Three counters",
+          name: "One answer first",
           detail:
-            "Automatic, suggested and pending claims, counted across every league in season. When an IR fix has to happen before a game, the middle counter turns into a red Do now count.",
+            "The top card gives one answer: all set, nothing needs you, moves to look at, IR fixes to do now, or things to check. It only says all set when every league was read a moment ago, and anything that could not be read is listed under it.",
         },
         {
           name: "Where things stand",
           detail:
-            "How many leagues were read and how long ago, and the next two waiver runs with a countdown, since my leagues do not all process on the same night.",
+            "What was checked folds open to the leagues read, the next two waiver runs with a countdown, and how many player props, game lines, ESPN projections and market values went into the plan.",
         },
         {
           name: "Automatic list",
           detail:
-            "One row per league with the lineup change and any free IR move, and the points the change gains in volt. A row opens to show each slot swap, who comes out and why, and Run sends all of them at once.",
+            "One row per league with the lineup change, what it adds to the chance of winning this week and the points behind it, and when it locks. A row opens to show each swap with its own points and a button to keep the player it would sit.",
         },
         {
           name: "Suggested moves",
@@ -63,9 +63,9 @@ export const depth: ProjectDepth = {
             "A chip says free agent, waiver claim with its bid or priority, IR in or out, drop, or cancel claim. A second chip gives the reason for the pickup: starts now, long-term upgrade, K/DEF swap, bench upside or dead weight out.",
         },
         {
-          name: "Gain in lineup points",
+          name: "Win chance and lineup points",
           detail:
-            "The headline number is how many points my best lineup gains over this week and up to five more, with this week counted in full and later weeks counted less. This week's gain and the later weekly average are shown separately.",
+            "A move that helps this week leads with what it adds to the chance of winning the matchup, with the points underneath. The rest lead with how many points my best lineup gains over this week and up to five more, later weeks counting less.",
         },
         {
           name: "Reasons in plain words",
@@ -80,7 +80,7 @@ export const depth: ProjectDepth = {
         {
           name: "Change the bid",
           detail:
-            "A stepper and a slider between the league minimum and the FAAB I have left, with steps of 1, 5 or 10 dollars depending on how much is left. The recommended amount comes with a sentence saying how it was sized, and one tap returns to it.",
+            "A stepper and a slider between the league minimum and the FAAB I have left. As the bid moves, the card says how often one that size wins, where past claims like it can say, and the recommended amount comes with a sentence on how it was sized.",
         },
         {
           name: "Change the drop",
@@ -106,12 +106,12 @@ export const depth: ProjectDepth = {
         {
           name: "Best lineup in every league",
           detail:
-            "A scheduled run sets the highest projected lineup for each league's own slots, flex and superflex included. A player whose game has started is never moved.",
+            "A scheduled run sets the highest projected lineup for each league's own slots, flex and superflex included. A player whose game has started is never moved, and a change worth less than a point is left alone when everyone can play.",
         },
         {
           name: "Game day schedule",
           detail:
-            "It runs every 15 minutes on any date with an NFL game on Sleeper's schedule, which covers Thanksgiving, Christmas and December Saturdays, and once an hour on other days. A ring on Moves and Settings counts down to the next run.",
+            "It runs every 15 minutes on any date with an NFL game, once more at least five minutes before each kickoff, and once an hour on other days. A ring on Moves and Settings counts down to the next run.",
         },
         {
           name: "Kickoff ordering",
@@ -121,7 +121,22 @@ export const depth: ProjectDepth = {
         {
           name: "Byes and injuries",
           detail:
-            "Players on bye, out, doubtful, on IR or inactive are flagged and benched for a healthy option, and an empty slot is filled. Questionable players keep their practice status on the flag.",
+            "Players on bye, out, doubtful, on IR or inactive are flagged and benched for a healthy option, and an empty slot is filled. ESPN's injury feed and the league's own practice reports turn a questionable tag into a chance he plays.",
+        },
+        {
+          name: "Cover for a doubtful starter",
+          detail:
+            "For a starter who might sit, the league page says who would cover him and whether that player's game locks first. A push goes out when he is doubtful and nobody on the roster can.",
+        },
+        {
+          name: "Start or sit one player everywhere",
+          detail:
+            "A player's sheet lists every league that has him and what starting or sitting him costs in each. One tap does it in all of them.",
+        },
+        {
+          name: "Hand changes stick",
+          detail:
+            "A player I keep in or sit by hand stays that way for the week, until I let go or he cannot play. If too few starters have a projection, every lineup is held as it is.",
         },
         {
           name: "Onto IR for free",
@@ -203,7 +218,7 @@ export const depth: ProjectDepth = {
         {
           name: "Matchup",
           detail:
-            "The league page opens with my projected total, my opponent's and the chance of winning, and adds the live score once games have started.",
+            "The league page opens with my projected total, my opponent's and the chance of winning, and adds the live score once games have started. The chance then counts only the starters still to play.",
         },
         {
           name: "How adds work here",
@@ -236,18 +251,19 @@ export const depth: ProjectDepth = {
       summary: "A record of what ran, and a ping only when something happened or needs me.",
       items: [
         {
-          name: "Seven day summary",
-          detail: "Points added, moves made and how many of them were automatic over the last seven days.",
+          name: "What the lineups were worth",
+          detail:
+            "The page opens with what the lineups it changed scored in real points, against the same lineups left alone, for each finished week and the season. Losing weeks are counted next to the winning ones.",
         },
         {
           name: "The log",
           detail:
-            "Every move that ran, grouped by day, with the league, whether the app or I ran it, and the points it added. Claims placed, moves that failed and moves that need me each get their own colour, and a failure shows the reason.",
+            "Every move that ran, grouped by day, with the league, whether the app or I ran it, and the points it was projected to add. Claims say whether they won or lost and why, and a failure shows Sleeper's reason.",
         },
         {
-          name: "Run summary push",
+          name: "Run and game day pushes",
           detail:
-            "After a scheduled run that changed something, one notification gives the count of moves, the points gained and the first few changes by league. A run that changed nothing sends nothing.",
+            "A notification goes out when a run changed something or was refused. Once each game day, before the first kickoff, one more says every lineup is set or names what is not.",
         },
         {
           name: "IR fix alerts",
@@ -320,12 +336,17 @@ export const depth: ProjectDepth = {
     {
       name: "Game environment and matchup",
       detail:
-        "Stats the books did not price are scaled by the team's implied total against the slate average, with touchdowns moving more than volume, and by game script for favourites and underdogs of 6.5 or more. A defense versus position multiplier, capped at 10 percent, is applied last.",
+        "Stats the books did not price are scaled by the team's implied total against the slate average, with touchdowns moving more than volume, and by game script for favourites and underdogs of 6.5 or more. The opponent's record against the position, capped at 10 percent, only tilts later weeks: replayed over 5,118 team-weeks, using it this week cost points.",
     },
     {
       name: "Small samples, shrunk",
       detail:
         "Points allowed to each position are summed from Sleeper's weekly actuals and scored per league, with last season as a prior worth 10 to 14 games, regressed by a per-position year-over-year correlation that is a constant in the code and ignored for wide receivers, whose constant is negative. Kickers get the same treatment: make rate shrunk toward 85 percent with 25 phantom attempts, team field goal volume blended with last season as 6 games of evidence, and a venue factor for domes, cold and wind.",
+    },
+    {
+      name: "Projections, graded",
+      detail:
+        "Every projection is saved step by step before kickoff, from Sleeper's and ESPN's numbers to the final blend, and graded against what the player scored, so each step has to earn its place.",
     },
     {
       name: "Feeds and caching",
@@ -350,7 +371,12 @@ export const depth: ProjectDepth = {
     {
       name: "Bid sizing",
       detail:
-        "The chance of a rival claim starts from a prior of 40 percent for skill players, a constant in the code weighted as 10 claimed players, and is updated with the league's waiver claims from this week and last. Money goes in only when that chance times the gap to my next-best option reaches a point, and the percentage grows with the gap, the player's market value and, after week 9, the week of the season.",
+        "The chance of a rival claim starts from a prior of 40 percent for skill players, weighted as 10 claimed players, and is updated with the league's own recent claims. Money goes in only when that chance times the gap to my next-best option reaches a point. From week 10, a claim worth 3 or more points this week bids half of what is left, since money left after the season is worth nothing.",
+    },
+    {
+      name: "Odds that a bid wins",
+      detail:
+        "Counted from 39,526 finished waiver claims from 2023 to 2026, grouped by position, how wanted the player is and the part of the season, and read by the bid's share of the season's budget. A group is used only if its 2023 to 2025 odds came within 5 points of 2026 at every size, and the answer is rounded to 5 percent.",
     },
     {
       name: "Waiver rules, checked against history",
@@ -360,7 +386,7 @@ export const depth: ProjectDepth = {
     {
       name: "Win probability",
       detail:
-        "The chance of winning a matchup is a normal curve on the gap between the two projected totals, where each side's score gets a standard deviation of 17 percent of the average total and the spread of the gap has a floor of 12 points. The curve is the Abramowitz and Stegun approximation.",
+        "A normal curve on the gap between the two projected totals. Its spread is 1.18 times the larger of 12 points and 17 percent of the average total times the square root of two, and shrinks as starters finish. It was fitted on 17,385 team-weeks of 2025 and checked on 15,758 of 2026, where every ten-point band came within 2.3 points. It is shown and never picks a lineup.",
     },
     {
       name: "Which week it is",
@@ -380,12 +406,12 @@ export const depth: ProjectDepth = {
     {
       name: "Scheduling, storage and push",
       detail:
-        "One Vercel cron fires every 15 minutes and the handler decides whether the run goes ahead, because cron fields are UTC and game days are Eastern dates. State is private JSON in Vercel Blob (settings, activity and the last plan) at paths keyed by an HMAC of the user id, the session is a signed httpOnly cookie, and push uses VAPID keys with dead subscriptions pruned as they bounce.",
+        "One Vercel cron fires every five minutes and the handler decides whether the run goes ahead, because cron fields are UTC and game days and kickoffs are Eastern. State is private JSON in Vercel Blob at paths keyed by an HMAC of the user id, the session is a signed httpOnly cookie, and push uses VAPID keys with dead subscriptions pruned as they bounce.",
     },
     {
-      name: "Check scripts",
+      name: "Tests and check scripts",
       detail:
-        "A run simulator drives the real executor against a stand-in for Sleeper that enforces its roster and IR rules, starting from my real rosters, and exits non-zero on any failed move. A rule check builds the plan from live data and tests every suggestion against the engine's hard rules, and a smoke test covers sign in without sending a write.",
+        "A run simulator drives the real executor through eighteen scenarios against a stand-in for Sleeper that enforces its roster and IR rules, and exits non-zero on any failed move. A test suite covers the engine and the scheduled route itself, and a rule check builds the plan from live data and tests every suggestion against the engine's hard rules.",
     },
   ],
 };

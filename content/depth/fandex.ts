@@ -1,9 +1,8 @@
 import type { ProjectDepth } from "../types";
 
 /*
-  Fandex, written from lucasreydman/fandex at 646fd67: src/components/*,
-  src/lib/* and its tests, src/app/*, scripts/build-data.mjs,
-  scripts/extra-leagues.mjs, scripts/build-map.mjs, scripts/source/* and
+  Fandex, written from lucasreydman/fandex at 5fa3929: src/components/*,
+  src/lib/* and its tests, src/app/*, scripts/* and
   .github/workflows/*. Every number below is a constant in that code or a
   count of its data file.
 */
@@ -16,7 +15,7 @@ export const depth: ProjectDepth = {
         {
           name: "First-visit setup",
           detail:
-            "A first visit with no shared link opens a two-step setup: birth year, then teams, then straight to the scorecard. Either step can be skipped, with Just browse or Use all time, and Escape counts as browsing.",
+            "A first visit with no shared link asks two questions: the birth year, then the teams. Just browse, Use all time and Escape all lead past it, and closing it counts as a visit, so it does not come back.",
         },
         {
           name: "Three eras",
@@ -26,7 +25,7 @@ export const depth: ProjectDepth = {
         {
           name: "The year is the control",
           detail:
-            "The big year can be clicked and typed, nudged with minus and plus or the arrow keys, or dragged along a ruler with a tick for every decade. A typed year only applies once it has four digits, and it is clamped to the seasons on record.",
+            "The year sits inside a horseshoe that takes a seat for every season since, as soon as a whole year is typed. It can also be nudged with minus and plus or the arrow keys, or dragged along a ruler. On a phone the setup has its own number keys, so the phone's keyboard never covers the sheet.",
         },
         {
           name: "One team per league",
@@ -36,15 +35,22 @@ export const depth: ProjectDepth = {
         {
           name: "The picker",
           detail:
-            "A tab per league and a search box. Choosing a team moves on to the next league in the same group that still needs one, so the big four come first and the other five are only walked once a visitor is in them. The sheet closes itself when the group is full.",
+            "A tab per league and a search box that looks past the open league. It knows cities, abbreviations, nicknames and the names clubs used to carry. Choosing a team moves on to the next league that still needs one, and the sheet closes itself after the last.",
         },
         {
           name: "Pick a whole city",
-          detail: "A By city tab lists every metro area with a current club. One click fills every league that city plays in.",
+          detail:
+            "A By city tab lists every metro area with a current club. One click fills every league that city plays in. Where a city has rivals, it asks which one is yours, and changes nothing until you say Done.",
         },
         {
-          name: "Random fan and Clear",
-          detail: "Random fan draws one active club in every league. Clear empties every slot.",
+          name: "Random fan, Clear and Undo",
+          detail:
+            "Random fan draws one active club in every league. Clear empties every slot. Undo brings back the teams that were there before either, or before a city.",
+        },
+        {
+          name: "Folded once there is a team",
+          detail:
+            "The headline and the controls fold into one line above the result, such as the birth year and the teams, with a Change button that opens them again in place.",
         },
       ],
     },
@@ -53,42 +59,88 @@ export const depth: ProjectDepth = {
       summary: "One fan's history, as a number and as the seasons behind it.",
       items: [
         {
-          name: "A number out of 100",
+          name: "The share of fans who had it worse",
           detail:
-            "The average of the fan's teams, placed on the same line every franchise is ranked on, so 100 is the best franchise of the span and 0 the worst. The figure rolls to its new value whenever a year, a team or a weight changes.",
+            "Luckier than N% of fans. The fan's teams are compared with every other way to follow one current team in each of the same leagues, over the same years. An average fan gets about 50%, and the number runs from 1 to 99. A button under it says how many possible sets of teams that is.",
+        },
+        {
+          name: "A horseshoe of seasons",
+          detail:
+            "The fan's seasons are the seats of a horseshoe that is also a stadium seen from above: one tier per team, one seat per season, from red for bad years to green for good ones. A nail hole marks a title and a dot marks a lost final. Pointing, tapping or the arrow keys read a seat out.",
         },
         {
           name: "A verdict in words",
           detail:
-            "Seven verdicts, from Spoiled rotten at 85 and up to Condolences below 15, each with a one-line gloss. The cut points are 85, 70, 55, 45, 30 and 15.",
+            "Seven verdicts, from Spoiled rotten at 95 and up to Condolences below 6. The cut points are 95, 80, 61, 40, 21 and 6. The line under it follows the seasons too: a high number with no title gets a different sentence from one with several.",
+        },
+        {
+          name: "The story behind it",
+          detail:
+            "Up to three sentences worked out from the seasons: which team carried the fan and which held them back, with the number they would have without it, when the last title came and how old they were, and the best or worst year their teams had together.",
         },
         {
           name: "Where you sit among the cities",
           detail:
-            "A scale with a thin mark for each city and a marker for the fan. Under it: how many cities had it worse, how many had it better, and the city whose number is closest to the fan's. Moving the pointer or a finger anywhere along the line picks up the nearest city, so there is nothing small to aim at, and names it with its rank, team count, titles and win rate.",
+            "A scale from 0% to 100% with a mark for each city, placed at the number a fan of that city's teams would have in the same leagues. Under it: how many cities had it worse or better, and whose fans have lived the closest life. The pointer or a finger anywhere along the line reads out the nearest city. With one team picked, the marks are the teams of its league.",
         },
         {
-          name: "Five counts",
+          name: "Four counts",
           detail:
-            "Titles, with how many team seasons each one took. Finals lost. Great seasons and awful seasons, a full standard deviation above or below that year's league, which the card puts as about the top and bottom sixth. Win rate, with total wins.",
+            "Titles, set against how many an average fan would have seen over the same seasons. Finals lost. Great and awful seasons, a full standard deviation above or below that year's league, which the card puts as the best and worst 1 in 6.",
         },
         {
           name: "Season tape",
           detail:
-            "One cell per season for each team, filled from cold blue to hot red by how far that season sat from the league. A pennant marks a title and a hollow pennant marks a lost final. Columns line up across teams, a year a team did not play is a dashed cell, and pointing at a cell reads out the record, under the name the club carried that season.",
-        },
-        {
-          name: "Best and worst year to be you",
-          detail:
-            "The year the fan's teams were collectively at their best and at their worst. Only years in which every one of the teams played are considered, so one hot team in a lone season cannot win it.",
-        },
-        {
-          name: "Copy link",
-          detail: "Copies the address, which already holds the whole view.",
+            "The same seasons again as one strip per team, with columns that line up across teams. Beside each strip: when the team last won and how old the fan was, its place among the teams of its league, and its record. A year a team did not play is a dashed cell, and a tap keeps a season's record on show.",
         },
         {
           name: "Before a team is picked",
-          detail: "The card's place is taken by a prompt that names the luckiest and unluckiest fan bases for the era chosen.",
+          detail:
+            "The card's place is taken by a prompt that names the best and worst teams to follow in the era chosen. If a team is picked but has no finished season yet, it says so and offers the nearest year that does.",
+        },
+      ],
+    },
+    {
+      title: "This season so far",
+      summary: "The seasons under way stay out of the number until they end. This is what they could do to it.",
+      items: [
+        {
+          name: "A row per team",
+          detail:
+            "Each picked team whose league is playing, with its record and where that ranks among the seasons of the fan's lifetime, such as 5th best of your 22 seasons. Before a quarter of the season is played it only says how many games are in.",
+        },
+        {
+          name: "If they win it all",
+          detail:
+            "The number the fan would go to if that team won the title. A team its league has ruled out says it is out of the playoff race instead.",
+        },
+        {
+          name: "Dated",
+          detail: "The card says which day its results run through. The team whose season stands out most is also named under the verdict.",
+        },
+      ],
+    },
+    {
+      title: "Sharing and comparing",
+      summary: "Every result is a page of its own.",
+      items: [
+        {
+          name: "A page per result",
+          detail:
+            "Share sends a link that holds the years, the teams and any changed scoring in its path. On a phone it opens the share sheet, and elsewhere it copies the message with the link. Links from before results had pages still lead to the right one.",
+        },
+        {
+          name: "Pictures",
+          detail: "Each link shows a preview of that fan's own horseshoe and number in a chat or a feed. Save picture makes a tall version, 1080 by 1920.",
+        },
+        {
+          name: "Two fans side by side",
+          detail:
+            "Someone who opens a friend's link can put their own number next to it: titles, finals lost and the share of seasons that were awful, with the better side of each checked. Both are scored by the same rules. A third fan can put theirs next to either.",
+        },
+        {
+          name: "Yours stay yours",
+          detail: "A friend's teams never replace the ones saved in this browser unless the visitor chooses to keep them, and the words on a friend's card are about them, never you.",
         },
       ],
     },
@@ -98,31 +150,43 @@ export const depth: ProjectDepth = {
         {
           name: "Luck by birth year",
           detail:
-            "A curve of the fan's number for every possible birth year with the same teams, with the luckiest and unluckiest years named. It is shown when the era is a birth year.",
+            "The same teams for three birthdays: the fan's own, someone born another year, which starts a generation earlier, and the luckiest year. Each has its number and how many titles that person would have seen, over a chart of birth years going back 90 years.",
         },
         {
-          name: "Click to move there",
-          detail: "Pointing reads a year off the curve. Clicking sets the birth year to it, and the whole page follows.",
+          name: "Try a parent or a child",
+          detail:
+            "Typing a year or tapping the chart moves the second birthday. It never changes the fan's own.",
+        },
+        {
+          name: "Too soon to say",
+          detail:
+            "Birth years with too few finished seasons behind them are faded on the chart and are never called the luckiest or unluckiest. When every year reads about the same, it says so and names none.",
         },
       ],
     },
     {
       title: "Rankings",
-      summary: "All 221 franchises of nine leagues in one list.",
+      summary: "Every franchise of the nine leagues in one list, by team score. The data holds 210.",
       items: [
         {
-          name: "Nine sortable columns",
+          name: "Sortable columns",
           detail:
-            "Seasons, win rate, standing against the league, average season, great and awful seasons, titles, lost finals and luck. Each header explains itself in plain words on hover and sorts either way. Rows slide to their new places on a sort instead of jumping.",
+            "Team score, seasons, win rate, titles and lost finals. Each header explains itself in plain words on hover and sorts either way. Rows slide to their new places on a sort instead of jumping.",
+        },
+        {
+          name: "What the score means",
+          detail:
+            "A line above the list says that the score runs from 0 for the worst team in these years to 100 for the best, where an average team lands, and that it is not the percentage on the card.",
         },
         {
           name: "Filter and search",
-          detail: "A filter for any league that is being counted, and a search box that matches a team name or its city. When either narrows the list, a count says how many of the total are showing.",
+          detail:
+            "Any mix of leagues can be shown at once, a search box matches team names and cities, and a switch hides inactive franchises. When the list is narrowed, a count says how many of the total are showing.",
         },
         {
           name: "Open a row",
           detail:
-            "A row opens to that club's season tape and a line with its record, its rank inside its own league, its great and awful seasons and its lost finals. If the franchise carried other names inside the span, the line lists them.",
+            "A row opens to that club's season tape, its record, its great and awful seasons and lost finals, any names it used to carry, and a line on where it stands against the other clubs of its own league.",
         },
         {
           name: "Your teams marked",
@@ -130,7 +194,8 @@ export const depth: ProjectDepth = {
         },
         {
           name: "Columns by screen width",
-          detail: "A phone shows rank, team, win rate, titles and luck. The other columns come in as the screen widens.",
+          detail:
+            "A phone shows rank, team, win rate, titles and score. The other columns come in as the screen widens.",
         },
       ],
     },
@@ -140,7 +205,7 @@ export const depth: ProjectDepth = {
         {
           name: "One league on one sheet",
           detail:
-            "Every club of a league against every season in the span, sorted best to worst, with a pennant in each title season and a hollow one in each lost final. It opens on the league of the fan's first team, and falls back to the first counted league if that one is switched off.",
+            "Every club of a league against every season in the span, sorted best to worst, with titles and lost finals marked in their cells. It opens on the league of the fan's first team, scrolled to the newest season.",
         },
         {
           name: "Readout",
@@ -149,7 +214,7 @@ export const depth: ProjectDepth = {
         {
           name: "Fits any span",
           detail:
-            "Cells are 20 pixels wide for a short span, 14 past 40 seasons and 10 past 70, and year labels thin out to match. The team column stays pinned while the seasons scroll sideways.",
+            "Cells narrow as the span grows, down to 10 pixels, and year labels thin out to match. The team column stays pinned while the seasons scroll sideways.",
         },
       ],
     },
@@ -160,7 +225,7 @@ export const depth: ProjectDepth = {
         {
           name: "The map",
           detail:
-            "The United States and Canada with a circle on each metro area. A circle grows with the number of teams and is coloured by the city's score. The fan's own cities are ringed.",
+            "The United States and Canada with a circle on each metro area. A circle grows with the number of teams and is coloured by the city's score. The fan's own cities are ringed. A tap takes the nearest city, and where two sit almost on top of each other the card offers the neighbour.",
         },
         {
           name: "Former homes",
@@ -169,16 +234,13 @@ export const depth: ProjectDepth = {
         },
         {
           name: "Ranked list",
-          detail: "Every city in order with its teams and its score. The list and the map highlight together.",
+          detail:
+            "Every city in order with the clubs playing there today, or No team now, and its score. The list and the map highlight together.",
         },
         {
           name: "City card",
           detail:
             "The chosen city's rank, score, combined win rate, titles and lost finals, then each club that played there. A current club shows its place on the full board, and since when if it arrived mid-span. A club that left is dimmed and shows its years there and what it is called now.",
-        },
-        {
-          name: "Keyboard",
-          detail: "Each circle on the map can be reached with Tab and chosen with Enter or Space, and announces its score and rank.",
         },
       ],
     },
@@ -243,7 +305,7 @@ export const depth: ProjectDepth = {
         {
           name: "Folded clubs",
           detail:
-            "Nineteen clubs that no longer play keep their history as inactive franchises, among them the Houston Comets, the Sacramento Monarchs, FC Kansas City, Chivas USA, the CFL's American teams and the NHL's Seals and Barons. They can be picked and ranked, they are listed after the active clubs in the picker, and their cities are credited for those seasons.",
+            "The Arizona Coyotes, the Houston Comets, the Sacramento Monarchs and FC Kansas City keep their history as inactive franchises. They can be picked and ranked, they are listed after the active clubs in the picker, and their cities are credited for those seasons. A switch leaves them out. Other clubs that folded are not listed, but their seasons still count in how large and how spread out their league was each year.",
         },
         {
           name: "What is left out",
@@ -279,28 +341,27 @@ export const depth: ProjectDepth = {
         },
         {
           name: "How the number is made",
-          detail: "The method is written out in the panel in seven short paragraphs, in plain words with no notation, including how cities are scored, how franchise history is followed and where the standings come from.",
+          detail:
+            "The method is written out in the panel in plain words with no notation: the team score, the fan's percentage, how records are measured, how franchise history is followed and where the standings come from.",
         },
         {
           name: "Reset",
-          detail: "One button puts the weights, the leagues, recency and the in-progress switch back.",
+          detail:
+            "One button puts the weights, the leagues, the inactive franchises, recency and the in-progress switch back. A card with changed scoring says so under the verdict.",
         },
       ],
     },
     {
-      title: "Look and sharing",
+      title: "Look",
       items: [
         {
           name: "Light and dark",
           detail: "The theme follows the system until it is switched, and the choice is saved. A script in the head sets it before first paint, so the wrong theme never flashes.",
         },
         {
-          name: "Every view is a link",
-          detail: "Years, teams, weights, switched-off leagues, recency and the open tab all live in the address, so any view can be sent as it stands.",
-        },
-        {
-          name: "Share image",
-          detail: "The preview image is drawn in code: the wordmark, the headline and a strip of seasons in the tape's colours.",
+          name: "One shape",
+          detail:
+            "The logo, the score, the year picker, the link previews and the saved picture all draw the same horseshoe from the same few numbers.",
         },
         {
           name: "Copy that follows the data",
@@ -315,19 +376,34 @@ export const depth: ProjectDepth = {
   ],
   engineering: [
     {
-      name: "No server at run time",
+      name: "The scoring runs in the browser",
       detail:
-        "The page is static. Every season of nine leagues since 1903 ships as one JSON file and all scoring runs in the browser, so there is no database, no API key and nothing to wait for when a control moves.",
+        "The page is prerendered and every season of nine leagues since 1903 ships with it as one JSON file. All its scoring runs in the browser, so there is no database, no API key and nothing to wait for when a control moves. Only shared results and their pictures are made on the server, by the same engine.",
+    },
+    {
+      name: "Every possible fan, counted",
+      detail:
+        "The fan's number compares one set of teams with every other set in the same leagues: 27,648,000 of them for five leagues, and far more for nine. Nothing is sampled. Scores are rounded to steps of 0.005, the engine counts the ways to reach each total for one half of the leagues and for the other, and walks the two against each other. A test compares it with a plain count of every fan.",
     },
     {
       name: "Staying responsive while dragging",
       detail:
-        "The ranking for all 221 franchises is recomputed on every change, behind a deferred value so the year ruler keeps up with the pointer. The birth-year curve is about 120 full rankings, and it is keyed on the teams and the scoring settings alone, so dragging the year never recomputes it.",
+        "The result is painted first, and the chart and the tabs follow behind it. The birth-year curve is built in one pass from the newest season back, adding a season at a time, and is worked out in slices of 10 milliseconds so a slider never waits for it. A test checks it against the full calculation at every year for 200 random fans.",
     },
     {
       name: "State in the address",
       detail:
-        "Settings are written to the query string only when they differ from the defaults, and the year is always written unless the era is all time. Reading it back clamps every year to the seasons on record, drops team keys and league names that do not exist and rejects malformed weights. The last view is also kept in local storage, and a shared link wins over it.",
+        "Settings are written to the address only when they differ from the defaults. Reading them back clamps every year to the seasons on record, drops team keys and league names that do not exist and rejects malformed weights. A visitor's own fan is kept in local storage apart from any fan that came by link, so opening a friend's result changes nothing.",
+    },
+    {
+      name: "The right fan on the first paint",
+      detail:
+        "The page is sent showing a default fan. A script in the head checks whether this visitor has a link or saved teams and, if so, shows a blank stand-in of the same size until the app has the right result, so nobody sees somebody else's number first.",
+    },
+    {
+      name: "Pages and pictures from one path",
+      detail:
+        "A shared path is one regular expression, so an address that cannot be a result gets a ready-made 404 before any work is done. The preview, the tall picture and the page are drawn from the same result, and picture addresses carry the day of the data, so new results get a new picture.",
     },
     {
       name: "Feeds for the big four",
@@ -357,27 +433,37 @@ export const depth: ProjectDepth = {
     {
       name: "A refresh that cannot break the site",
       detail:
-        "Finished seasons are kept as they are and only missing seasons and the last two years are refetched. Every request has a 25 second timeout and up to five tries with exponential backoff, longer after a 429. A season that fails or does not validate keeps its last good copy, and the file is only rewritten when something changed.",
+        "Each league is judged alone. One that loses a season, a club or games, changes a past champion or has the wrong number of clubs keeps its last good copy while the others ship, and the run is marked as failed so somebody looks. Requests time out after 25 seconds, retry with a growing wait, and give up on a feed that stays silent.",
+    },
+    {
+      name: "Finished means finished",
+      detail:
+        "If a feed later rewrites a season that was already over, the records it had when it ended are kept, and the change is reported.",
     },
     {
       name: "Checks before anything is written",
       detail:
-        "A season's wins must equal its losses, within one game for recent years and a small allowance for early records. No club may have more games than the schedule plus eight, and no franchise may appear twice. The run stops if a league would lose seasons or if its latest finished season does not have every current club.",
+        "A season's wins must equal its losses, within one game for recent years and a small allowance for early records. No club may have more games than the schedule plus eight, and none may appear twice in a season.",
+    },
+    {
+      name: "Noticing a quiet league",
+      detail:
+        "After each refresh a script looks for leagues whose games have stopped adding up, and asks the scoreboard whether any were played, so an All-Star break raises nothing. Each problem gets one GitHub issue per league, which is edited while it changes and closes by itself when it is gone.",
     },
     {
       name: "Champions",
       detail:
-        "Champions and losing finalists come from a reference file compiled from Wikipedia. A season newer than that file is read off the postseason scoreboard by looking for the final's own headline, walking back up to 28 days from the end of the postseason, and is remembered once decided. The AFL's title games ride along as a second championship in their seasons.",
+        "Champions and losing finalists come from a reference file compiled from Wikipedia. A season newer than that file is read off the scoreboard, once the deciding game is complete, and is remembered. The AFL's title games ride along as a second championship in their seasons, and the years with no champion, such as 1904 and 1994 in baseball, count for nobody.",
     },
     {
       name: "Runs every morning",
       detail:
-        "A GitHub Action is scheduled to fetch the standings at 10:17 UTC, run the tests, and commit the data file only when it changed and the tests pass. The commit redeploys the site. A manual run can refetch every season.",
+        "A GitHub Action is scheduled for 10:17 UTC. It fetches the standings, runs the tests and a production build, and commits the data file only when it changed and both pass. The commit redeploys the site.",
     },
     {
       name: "History pinned by tests",
       detail:
-        "A test lists the first season of all 126 franchises of the big four, the Coyotes and the Seals/Barons included, and fails if any club starts in the wrong year, misses a season it should have played, or has a gap that is not one of the known ones. It also checks title counts against the record books, 27 for the Yankees and 18 for the Celtics among them, and that Seattle still holds the Sonics' 1967 to 2007 seasons.",
+        "A test lists the first season of all 125 franchises of the big four, the Coyotes included, and fails if any club starts in the wrong year, misses a season it should have played, or has a gap that is not one of the known ones. It also checks title counts against the record books, 27 for the Yankees and 18 for the Celtics among them.",
     },
     {
       name: "Tested against the spreadsheet",
@@ -392,7 +478,7 @@ export const depth: ProjectDepth = {
     {
       name: "One colour scale",
       detail:
-        "A season's fill is mixed in OKLab between a neutral and the hot or cold colour by its distance from the league, saturating at 2.2 standard deviations. The 0 to 100 scores use the same function, centred on 50, and it reads its colours from the theme.",
+        "A season's fill is mixed in OKLab from white toward green or red by its distance from the league, reaching full colour at 2.2 standard deviations. Team and city scores use the same function, centred on where an average team lands, and it reads its colours from the theme.",
     },
     {
       name: "Native controls",

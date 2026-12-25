@@ -1,37 +1,37 @@
 import type { Study } from "./types";
 
 /**
- * GLUE Index, written from its committed code (through 4ff07e5) and the live
- * site on 2026-11-11.
+ * GLUE Index, written from its committed code and the live site on 2026-12-25,
+ * after version 1.1 (charges count again, in both the drawn and the committed
+ * column).
  *
  * Every formula and constant below was read out of the code: `lib/formula.ts`
  * (the fourteen components, their weights and the thresholds),
  * `scripts/build-data.ts` (pools, z-scores, careers), `scripts/fetch.ts`,
- * `scripts/lib/pbp.ts`, `scripts/lib/salaries.ts` and
- * `.github/workflows/nightly.yml` (the pipeline), `app/method/page.tsx` (the
- * free throw break-even) and the stars and value pages under `app/season/`. The 74.5% figure is what
- * the live method page prints for 2025-26.
+ * `scripts/lib/nightly.ts`, `sync.ts` and `slate.ts` with
+ * `.github/workflows/nightly.yml` (the pipeline), `scripts/lib/evidence.ts`
+ * (the checks) and `app/method/page.tsx`. The site recomputes its evidence with
+ * every build, so the figures quoted here carry the date they were read.
  */
 export const glue: Study = {
   slug: "glue",
   name: "GLUE Index",
   meta: ["NBA", "Player index", "2026"],
   deck: "Who wins possessions and avoids mistakes without needing the ball?",
-  href: "https://glue-index.vercel.app/",
-  hrefLabel: "See it live",
   intro: [
-    "GLUE stands for Gritty, Low-Usage, Errorless, and the three words are the three parts of the calculation. Gritty is seven kinds of event that win a possession or points without a play being called for you. Low-usage is a penalty on the share of possessions a player finishes while he is on the floor. Errorless is six kinds of event that hand possessions or points back, each one a deduction. A high score means a player was all three at once.",
-    "Zero is the average qualified player. A positive score means a player gave his team more than he cost it in these fourteen columns, which is a different claim from being the better player: most franchise players land below zero, because carrying an offense costs usage and turnovers by definition.",
-    "It scores every night of the season and every season since 2005-06, the first one where play-by-play recorded who drew offensive and loose ball fouls. A job scheduled for 09:15 UTC pulls every night not yet stored from pbpstats, pulls the two most recent game dates again to catch stat corrections, refreshes the current contracts, and commits the data, which rebuilds the site.",
+    "GLUE stands for Gritty, Low-Usage, Errorless, and the three words are the three parts of the calculation. Gritty is seven kinds of event that win a possession or points without a play being called for you. Low-usage is a penalty on the share of possessions a player finishes while he is on the floor. Errorless is six kinds of event that hand possessions or points back, each one a deduction. Few players are great at all three, and a high score can come from being far ahead in one.",
+    "Zero is the average qualified player. A positive score means a player gave his team more than he cost it in these fourteen columns. It does not make him the better player: most franchise players land below zero, because carrying an offense costs usage and turnovers by definition.",
+    "It scores every night since October 2025 and every season since 2005-06, the first one where play-by-play recorded who drew offensive and loose ball fouls. A job runs every hour, stays up until last night is complete, and publishes what it has as games come in. The site then writes the night up itself: a sentence on who led and why, checked against the data it came from.",
   ],
   steps: [
     {
       title: "Count fourteen things",
-      body: "Seven credits and seven debits are read from play-by-play totals for each player. Every count is a raw total and usage is the one rate, so a player earns GLUE by being on the floor and doing these things. Three columns are defined narrowly: only blocks the defense recovers, only turnovers that are live, and only the fouls that put an opponent on the line.",
+      body: "Seven credits and seven debits are read from play-by-play totals for each player. Every count is a raw total and usage is the one rate, so a player earns GLUE by being on the floor and doing these things. Three columns are defined narrowly: only blocks the defense recovers, only turnovers that are live, and only the fouls that put an opponent on the line. Offensive fouls include charges, taken and committed. The NBA has labelled those separately since 2010-11, version 1.0 missed them, and version 1.1 scored every season and night since then again.",
       math: [
         "credits: steals, recovered blocks, offensive fouls drawn, offensive rebounds, threes made, free throws made, loose ball fouls drawn",
         "debits: live-ball turnovers, usage rate, bad fouls, offensive fouls committed, missed free throws, shots blocked, loose ball fouls committed",
         "bad fouls = shooting fouls + non-shooting penalty fouls that are not take fouls",
+        "offensive fouls = offensive fouls + charges,   drawn and committed",
         "missed free throws = FTA − FT made",
       ],
     },
@@ -46,7 +46,7 @@ export const glue: Study = {
     },
     {
       title: "Standardize each component",
-      body: "Counts come in very different sizes: a season leader might have 150 steals and 12 offensive fouls drawn. Each component is turned into a z-score, the number of standard deviations a player sits above or below the pool's mean, using the sample standard deviation. A component with no spread in the pool contributes nothing.",
+      body: "Counts come in very different sizes: in 2025-26 the average qualified player had 60 steals and 10 offensive fouls drawn. Each component is turned into a z-score, the number of standard deviations a player sits above or below the pool's mean, using the sample standard deviation. A component with no spread in the pool contributes nothing.",
       math: ["z = (x − mean) / s", "s = sqrt(Σ (x − mean)^2 / (n − 1))"],
     },
     {
@@ -60,11 +60,17 @@ export const glue: Study = {
     },
     {
       title: "Check what one event is worth",
-      body: "Dividing a weight by a season's standard deviation gives the GLUE one event was worth that year, which makes the weights auditable. The free throw pair is the clearest case: a make earns a little and a miss costs more, so there is a percentage where a trip to the line is worth nothing. In 2025-26 it was 74.5%, a little under the league average, so drawing contact pays for an average shooter. Loose ball fouls drawn is held to 0.4 because it correlates with offensive rebounds at r = 0.78, and at full weight it paid rim-running bigs twice.",
+      body: "Dividing a weight by a season's standard deviation gives the GLUE one event was worth that year, which makes the weights auditable. The free throw pair is the clearest case: a make earns a little and a miss costs more, so there is a percentage where a trip to the line is worth nothing. In 2025-26 it was 74.5%, and the qualified players shot 78.9% between them, so drawing contact pays for an average shooter. Loose ball fouls drawn is held to 0.4 because it correlates with offensive rebounds at r = 0.78, and at full weight it paid rim-running bigs twice.",
       math: [
         "GLUE per event = w / s",
         "break-even FT% = (0.3 / s missed) / (0.4 / s made + 0.3 / s missed)",
       ],
+    },
+    {
+      title: "Test whether it holds up",
+      body: "The method page computes its own evidence from the same data as the boards, and prints the weak results next to the strong ones. As of December 23, 2026: a 2025-26 season scored from odd games agrees with the same season scored from even games at r = 0.86. One night says little, since two single nights by the same player agree at only 0.23, while averages of twenty nights agree at 0.86. The side with more GLUE won 68.8% of 1,682 games, which is a link and not proof, because threes and free throws feed both. Moving every weight at random by up to 20% keeps 17.8 of the same top 20. A margin of error beside each rank was built, missed the accuracy it needed in a backtest, and was left off.",
+      figure: "glue-nights",
+      caption: "How well two averages of the same player's nights agree (r), by how many nights are in each. 258 players, 2025-26.",
     },
     {
       title: "Careers, stars and value",
@@ -76,5 +82,5 @@ export const glue: Study = {
       ],
     },
   ],
-  stack: ["Next.js 16", "React 19", "TypeScript", "Node 24", "GitHub Actions", "pbpstats API", "Basketball Reference", "Vercel"],
+  stack: ["Next.js 16", "React 19", "TypeScript", "Node 24", "GitHub Actions", "pbpstats API", "ESPN scoreboard", "Basketball Reference", "Vercel"],
 };

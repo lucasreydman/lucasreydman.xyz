@@ -142,20 +142,20 @@
   color-scheme: dark;
 }
 
-/* fandex: src/app/globals.css, light theme (paper, ink, one red; Archivo, IBM Plex Mono) */
+/* fandex: src/app/globals.css, light theme (slate ground, navy ink, pitch green; Gabarito for everything, figures included) */
 .b-fandex {
-  --ground: #f6f5f2;
-  --card: #fdfcfa;
-  --raised: #eeece7;
-  --ink: #1b1a17;
-  --secondary: #57534c;
-  --muted: #757067;
-  --line: rgb(27 26 23 / 0.1);
-  --accent: #c8361d;
+  --ground: #dfe6ea;
+  --card: #ecf1f4;
+  --raised: #d2dce2;
+  --ink: #12222d;
+  --secondary: #3f505b;
+  --muted: #4c5d68;
+  --line: rgb(18 34 45 / 0.14);
+  --accent: #12824a;
   --accent-ink: #ffffff;
-  --display: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
-  --body: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
-  --mono: var(--font-plex-mono), ui-monospace, "SF Mono", Menlo, monospace;
+  --display: var(--font-gabarito), ui-sans-serif, system-ui, sans-serif;
+  --body: var(--font-gabarito), ui-sans-serif, system-ui, sans-serif;
+  --mono: var(--font-gabarito), ui-sans-serif, system-ui, sans-serif;
   color-scheme: light;
 }
 
@@ -176,19 +176,19 @@
   color-scheme: dark;
 }
 
-/* fantasy-lineup-lab: src/index.css (Poppins) */
+/* fantasy-lineup-lab: src/index.css, the "Night Game" scheme (Barlow Condensed over Figtree) */
 .b-lineup-lab {
-  --ground: #10131c;
-  --card: #181c28;
-  --raised: #1f2433;
-  --ink: #f2f4fa;
-  --secondary: #c4cadb;
-  --muted: #8a93a8;
-  --line: #2b3245;
-  --accent: #00ceb8;
-  --accent-ink: #04201c;
-  --display: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
-  --body: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
+  --ground: #0b1533;
+  --card: #152247;
+  --raised: #1d2d5a;
+  --ink: #ffffff;
+  --secondary: #c3cde9;
+  --muted: #aab6da;
+  --line: #364a85;
+  --accent: #ff8a33;
+  --accent-ink: #0b1533;
+  --display: var(--font-barlow-condensed), var(--font-figtree), ui-sans-serif, sans-serif;
+  --body: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
   --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   color-scheme: dark;
 }
@@ -223,6 +223,23 @@
   --accent-ink: #03121c;
   --display: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --body: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  color-scheme: dark;
+}
+
+/* hoopiq: public/css/app.css (near-black, volt green; Big Shoulders and Archivo) */
+.b-hoopiq {
+  --ground: #0c0d10;
+  --card: #15171c;
+  --raised: #22252d;
+  --ink: #f4f5f7;
+  --secondary: #b3b8c4;
+  --muted: #969ba8;
+  --line: #2a2d36;
+  --accent: #bbfa48;
+  --accent-ink: #111508;
+  --display: var(--font-big-shoulders), "Impact", sans-serif;
+  --body: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
   --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   color-scheme: dark;
 }

@@ -41,7 +41,7 @@ export function ProjectShot({ project, flip }: { project: Project; flip: boolean
   } as CSSProperties;
 
   return (
-    <Shot className="px-2 py-1 sm:px-3">
+    <Shot id={brand} className="scroll-mt-16 px-2 py-1 sm:px-3">
       <div data-settle className={cn("brand overflow-hidden bg-ground", `b-${brand}`)} style={settle}>
         {/* On a phone the order is name and question, then the screen, then the rest.
             On a desk the words stack in one column and the screens hold the other. */}

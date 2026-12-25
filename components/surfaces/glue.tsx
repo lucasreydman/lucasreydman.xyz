@@ -1,27 +1,35 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
-import { Surface } from "./kit";
+import {
+  COMPARE,
+  COMPARE_LINES,
+  type Line,
+  NIGHT,
+  NIGHT_LINES,
+  PLAYER,
+  SEASON,
+  SEASON_LINES,
+  SEASON_TABLE_SCALE,
+  VALUE,
+  VALUE_LINES,
+  type ValueLine,
+} from "./glue-data";
+import { Headshot, Surface } from "./kit";
 import type { SurfaceDef } from "./types";
 import "./glue.css";
 
 /*
-  GLUE Index, rebuilt from glue-index's own screens.
+  GLUE Index, rebuilt from glue-index's own screens at version 1.1.
 
   The look is its app/globals.css: ledger paper, bottle-green ink for what a
   player added, red ink for what he gave back, one highlighter. Sofia Sans
   Extra Condensed for names and figures, Sofia Sans for text, Sometype Mono for
-  numbers. The pages are text and bars, with no headshots, so none are added.
+  numbers. Players have their faces; the site's team logos are left out here,
+  because this portfolio shows no league or team marks.
 
-  Nothing here is invented. Every row is copied from the site's public JSON as
-  it stood on 2026-11-11:
-    - the night of 2026-11-10, from /data/latest.json
-    - the 2025-26 season, from /data/season-2025-26.json
-    - the 2026-27 value view, from /data/season-2026-27.json (salaries pulled 2026-11-11)
-    - Toumani Camara's page, from /player/1641739
-  `v` is the raw count per component and `c` the weighted z-score it produced,
-  both in the order of COMPONENTS, exactly as scripts/build-data.ts writes them.
-  Sums, bar widths and strip scales are computed below the way the site's
-  components compute them.
+  Nothing here is invented: every figure is in glue-data.ts, copied from the
+  site's public JSON. Sums, bar widths and strip scales are computed below the
+  way the site's components compute them.
 */
 
 /* ─── lib/formula.ts ────────────────────────────────────────────────────── */
@@ -82,200 +90,20 @@ function stripScale(lines: { c: number[] }[]) {
   return max;
 }
 
-/* ─── the night of 2026-11-10: /data/latest.json ────────────────────────── */
-
-type Line = {
-  rank: number;
-  name: string;
-  team: string;
-  opp?: string;
-  home?: boolean;
-  pts?: number;
-  reb?: number;
-  ast?: number;
-  min: number;
-  gp: number;
-  glue: number;
-  v: number[];
-  c: number[];
-};
-
-const NIGHT = {
-  title: "Tuesday, November 10",
-  year: "2026",
-  short: "Tue, Nov 10",
-  players: 106,
-  /* lib/format.ts dateRange: one year when both ends share it. */
-  baseline: { games: 3000, range: "Apr 10 to Nov 10, 2026" },
-  /* Away side first, as the scores strip prints them. */
-  games: [
-    { away: "MIL", awayPts: 85, home: "NYK", homePts: 117 },
-    { away: "BOS", awayPts: 123, home: "PHI", homePts: 101 },
-    { away: "LAC", awayPts: 110, home: "PHX", homePts: 133 },
-    { away: "MIA", awayPts: 115, home: "UTA", homePts: 109 },
-    { away: "ORL", awayPts: 107, home: "SAC", homePts: 100 },
-    { away: "OKC", awayPts: 103, home: "POR", homePts: 123 },
-  ],
-};
-
-/* Ranks 1 to 10 of 106, then the last three. */
-const NIGHT_LINES: Line[] = [
-  { rank: 1, name: "Davion Mitchell", team: "MIA", opp: "UTA", home: false, pts: 19, reb: 5, ast: 8, min: 37.7, gp: 1, glue: 6.11,
-    v: [2, 0, 2, 1, 3, 6, 1, 1, 20.65, 1, 0, 2, 0, 0],
-    c: [1.033, -0.503, 3.599, -0.151, 0.686, 0.601, 0.759, -0.067, -0.165, 0.238, 0.209, -0.437, 0.195, 0.116] },
-  { rank: 2, name: "Wendell Carter Jr.", team: "ORL", opp: "SAC", home: false, pts: 8, reb: 11, ast: 1, min: 32.5, gp: 1, glue: 5.19,
-    v: [1, 2, 1, 3, 0, 0, 0, 0, 12.5, 2, 0, 0, 1, 1],
-    c: [0.074, 2.648, 1.617, 0.936, -0.681, -0.342, -0.151, 0.928, 1.031, -0.478, 0.209, 0.188, -0.196, -0.591] },
-  { rank: 3, name: "Miles McBride", team: "NYK", opp: "MIL", home: true, pts: 8, reb: 0, ast: 3, min: 25.4, gp: 1, glue: 4.14,
-    v: [1, 0, 1, 0, 2, 0, 0, 0, 10.53, 0, 0, 0, 0, 0],
-    c: [0.074, -0.503, 1.617, -0.694, 0.23, -0.342, -0.151, 0.928, 1.32, 0.954, 0.209, 0.188, 0.195, 0.116] },
-  { rank: 4, name: "Bam Adebayo", team: "MIA", opp: "UTA", home: false, pts: 11, reb: 8, ast: 4, min: 37.1, gp: 1, glue: 3.77,
-    v: [3, 1, 0, 0, 0, 9, 2, 0, 15.56, 2, 0, 3, 1, 1],
-    c: [1.991, 1.072, -0.365, -0.694, -0.681, 1.073, 1.669, 0.928, 0.582, -0.478, 0.209, -0.749, -0.196, -0.591] },
-  { rank: 5, name: "Hugo González", team: "BOS", opp: "PHI", home: false, pts: 10, reb: 2, ast: 2, min: 19.1, gp: 1, glue: 3.76,
-    v: [3, 1, 0, 0, 2, 0, 0, 1, 16.67, 0, 0, 0, 0, 0],
-    c: [1.991, 1.072, -0.365, -0.694, 0.23, -0.342, -0.151, -0.067, 0.419, 0.954, 0.209, 0.188, 0.195, 0.116] },
-  { rank: 6, name: "Mikal Bridges", team: "NYK", opp: "MIL", home: true, pts: 4, reb: 5, ast: 1, min: 17.3, gp: 1, glue: 3.75,
-    v: [3, 0, 0, 2, 0, 0, 0, 0, 13.95, 0, 0, 0, 0, 0],
-    c: [1.991, -0.503, -0.365, 0.393, -0.681, -0.342, -0.151, 0.928, 0.818, 0.954, 0.209, 0.188, 0.195, 0.116] },
-  { rank: 7, name: "Dylan Cardwell", team: "SAC", opp: "ORL", home: true, pts: 1, reb: 11, ast: 1, min: 29.3, gp: 1, glue: 3.73,
-    v: [2, 2, 0, 2, 0, 1, 1, 1, 10.77, 0, 2, 0, 1, 0],
-    c: [1.033, 2.648, -0.365, 0.393, -0.681, -0.185, 0.759, -0.067, 1.285, 0.954, -2.156, 0.188, -0.196, 0.116] },
-  { rank: 8, name: "Toumani Camara", team: "POR", opp: "OKC", home: true, pts: 12, reb: 3, ast: 3, min: 30.2, gp: 1, glue: 3.67,
-    v: [0, 0, 1, 3, 2, 4, 0, 0, 15.07, 1, 0, 0, 1, 0],
-    c: [-0.884, -0.503, 1.617, 0.936, 0.23, 0.287, -0.151, 0.928, 0.654, 0.238, 0.209, 0.188, -0.196, 0.116] },
-  { rank: 9, name: "Gradey Dick", team: "LAC", opp: "PHX", home: false, pts: 10, reb: 3, ast: 2, min: 19.2, gp: 1, glue: 3.6,
-    v: [1, 0, 1, 2, 1, 1, 0, 0, 19.57, 0, 0, 0, 0, 0],
-    c: [0.074, -0.503, 1.617, 0.393, -0.225, -0.185, -0.151, 0.928, -0.006, 0.954, 0.209, 0.188, 0.195, 0.116] },
-  { rank: 10, name: "Dean Wade", team: "PHI", opp: "BOS", home: true, pts: 8, reb: 9, ast: 0, min: 22.5, gp: 1, glue: 3.18,
-    v: [0, 0, 0, 2, 2, 0, 1, 0, 10.64, 0, 0, 0, 0, 0],
-    c: [-0.884, -0.503, -0.365, 0.393, 0.23, -0.342, 0.759, 0.928, 1.304, 0.954, 0.209, 0.188, 0.195, 0.116] },
-  { rank: 104, name: "Giannis Antetokounmpo", team: "MIA", opp: "UTA", home: false, pts: 30, reb: 11, ast: 4, min: 30.6, gp: 1, glue: -5.05,
-    v: [0, 0, 0, 2, 1, 5, 0, 0, 33.33, 1, 1, 4, 3, 0],
-    c: [-0.884, -0.503, -0.365, 0.393, -0.225, 0.444, -0.151, 0.928, -2.025, 0.238, -0.973, -1.061, -0.98, 0.116] },
-  { rank: 105, name: "Jaime Jaquez Jr.", team: "MIL", opp: "NYK", home: false, pts: 16, reb: 5, ast: 3, min: 24.9, gp: 1, glue: -5.31,
-    v: [1, 0, 0, 2, 2, 2, 0, 3, 33.33, 3, 0, 0, 1, 0],
-    c: [0.074, -0.503, -0.365, 0.393, 0.23, -0.028, -0.151, -2.057, -2.025, -1.194, 0.209, 0.188, -0.196, 0.116] },
-  { rank: 106, name: "Darryn Peterson", team: "UTA", opp: "MIA", home: true, pts: 25, reb: 4, ast: 4, min: 31, gp: 1, glue: -5.85,
-    v: [1, 0, 0, 1, 4, 1, 0, 1, 33.78, 3, 2, 1, 1, 0],
-    c: [0.074, -0.503, -0.365, -0.151, 1.142, -0.185, -0.151, -0.067, -2.091, -1.194, -2.156, -0.124, -0.196, 0.116] },
-];
-
 const NIGHT_LEADER = NIGHT_LINES[0];
 const NIGHT_RUNNERS = NIGHT_LINES.slice(1, 10);
 const NIGHT_LAST = NIGHT_LINES.slice(10);
-
-/* ─── the 2025-26 season: /data/season-2025-26.json ─────────────────────── */
-
-const SEASON = { season: "2025-26", players: 279, minMinutes: 1000 };
-
-/* Ranks 1 to 14 of 279. */
-const SEASON_LINES: Line[] = [
-  { rank: 1, name: "Toumani Camara", team: "POR", min: 2731.2, gp: 82, glue: 8.45,
-    v: [93, 22, 87, 129, 219, 97, 19, 100, 16.27, 134, 7, 40, 44, 15],
-    c: [1.344, 0.126, 7.048, 0.737, 1.404, -0.158, 0.413, -1.187, 0.718, -1.59, 0.067, -0.035, -0.198, -0.24] },
-  { rank: 2, name: "Derrick White", team: "BOS", min: 2625, gp: 77, glue: 6.5,
-    v: [88, 58, 29, 86, 209, 184, 9, 90, 21.97, 79, 2, 20, 28, 5],
-    c: [1.142, 2.232, 1.859, 0.116, 1.289, 0.177, -0.023, -0.883, -0.419, 0.103, 0.444, 0.19, 0.074, 0.201] },
-  { rank: 3, name: "Mikal Bridges", team: "NYK", min: 2691.9, gp: 82, glue: 5.66,
-    v: [107, 38, 20, 79, 156, 81, 6, 51, 17.44, 92, 2, 17, 17, 12],
-    c: [1.909, 1.062, 1.054, 0.015, 0.679, -0.22, -0.154, 0.303, 0.485, -0.297, 0.444, 0.224, 0.261, -0.108] },
-  { rank: 4, name: "Nickeil Alexander-Walker", team: "ATL", min: 2603.2, gp: 78, glue: 5.63,
-    v: [102, 25, 60, 52, 251, 277, 14, 103, 23.42, 116, 5, 30, 53, 11],
-    c: [1.707, 0.301, 4.633, -0.375, 1.772, 0.535, 0.195, -1.278, -0.709, -1.036, 0.218, 0.078, -0.351, -0.064] },
-  { rank: 5, name: "Donovan Clingan", team: "POR", min: 2093.6, gp: 77, glue: 5.27,
-    v: [44, 78, 4, 347, 84, 138, 37, 47, 16.64, 137, 10, 65, 41, 28],
-    c: [-0.635, 3.402, -0.377, 3.886, -0.15, 0, 1.198, 0.424, 0.644, -1.683, -0.159, -0.317, -0.147, -0.813] },
-  { rank: 6, name: "Keon Ellis", team: "CLE", min: 1478.6, gp: 72, glue: 5.23,
-    v: [83, 26, 26, 38, 91, 51, 8, 26, 13.16, 91, 2, 19, 3, 7],
-    c: [0.94, 0.36, 1.591, -0.578, -0.069, -0.336, -0.067, 1.063, 1.339, -0.266, 0.444, 0.201, 0.5, 0.113] },
-  { rank: 7, name: "Luguentz Dort", team: "OKC", min: 1848.7, gp: 69, glue: 5.08,
-    v: [63, 20, 43, 56, 128, 44, 12, 25, 14.17, 102, 7, 14, 13, 15],
-    c: [0.132, 0.009, 3.112, -0.318, 0.357, -0.362, 0.108, 1.093, 1.137, -0.605, 0.067, 0.258, 0.33, -0.24] },
-  { rank: 8, name: "Moussa Diabaté", team: "CHA", min: 1899, gp: 73, glue: 4.98,
-    v: [56, 40, 4, 273, 1, 116, 61, 29, 11.46, 89, 10, 60, 38, 43],
-    c: [-0.151, 1.179, -0.377, 2.817, -1.105, -0.085, 2.244, 0.972, 1.678, -0.205, -0.159, -0.26, -0.096, -1.474] },
-  { rank: 9, name: "Mitchell Robinson", team: "NYK", min: 1174.5, gp: 60, glue: 4.91,
-    v: [56, 43, 2, 252, 0, 42, 16, 19, 10.46, 91, 10, 61, 10, 7],
-    c: [-0.151, 1.354, -0.556, 2.513, -1.117, -0.37, 0.282, 1.276, 1.877, -0.266, -0.159, -0.272, 0.381, 0.113] },
-  { rank: 10, name: "Jordan Goodwin", team: "PHX", min: 1571.8, gp: 70, glue: 4.89,
-    v: [106, 7, 17, 138, 112, 39, 11, 39, 17.08, 74, 3, 17, 30, 6],
-    c: [1.868, -0.752, 0.786, 0.867, 0.172, -0.382, 0.064, 0.668, 0.556, 0.257, 0.368, 0.224, 0.04, 0.157] },
-  { rank: 11, name: "Victor Wembanyama", team: "SAS", min: 1865.6, gp: 64, glue: 4.84,
-    v: [66, 123, 9, 130, 122, 372, 40, 88, 32.37, 86, 17, 78, 33, 14],
-    c: [0.253, 6.034, 0.07, 0.751, 0.287, 0.901, 1.328, -0.822, -2.494, -0.112, -0.687, -0.463, -0.011, -0.196] },
-  { rank: 12, name: "Collin Gillespie", team: "PHX", min: 2281.8, gp: 80, glue: 4.82,
-    v: [99, 9, 26, 89, 232, 76, 8, 81, 18.61, 76, 3, 11, 25, 4],
-    c: [1.586, -0.635, 1.591, 0.159, 1.554, -0.239, -0.067, -0.609, 0.251, 0.196, 0.368, 0.292, 0.125, 0.245] },
-  { rank: 13, name: "Ausar Thompson", team: "DET", min: 1895.6, gp: 73, glue: 4.82,
-    v: [145, 42, 13, 150, 6, 109, 16, 64, 17.14, 94, 5, 82, 42, 13],
-    c: [3.443, 1.296, 0.428, 1.04, -1.048, -0.112, 0.282, -0.092, 0.544, -0.359, 0.218, -0.508, -0.164, -0.152] },
-  { rank: 14, name: "Donte DiVincenzo", team: "MIN", min: 2494, gp: 82, glue: 4.74,
-    v: [104, 18, 28, 67, 244, 78, 10, 79, 16.73, 103, 7, 27, 11, 10],
-    c: [1.788, -0.108, 1.77, -0.159, 1.692, -0.232, 0.021, -0.548, 0.626, -0.636, 0.067, 0.111, 0.364, -0.02] },
-];
-
-/*
-  components/BoardTable.tsx scales its strips to the widest row on the whole
-  board. Over all 279 rows of the 2025-26 file that is 11.857.
-*/
-const SEASON_TABLE_SCALE = 11.857;
 const SEASON_LEADER = SEASON_LINES[0];
 
-/* ─── the 2026-27 value view: /data/season-2026-27.json ─────────────────── */
-
-/*
-  app/season/[season]/value/page.tsx keeps players with a positive score and a
-  listed contract, and ranks them by GLUE per $1M of this season's salary. Over
-  the 2026-27 file that is 124 players, with 3 qualified players unlisted.
-  `overall` is the rank on the full board. `up` and `down` are the sums of the
-  contributions that helped and hurt, and the strips share the widest of the
-  124 rows, 12.782, as components/ValueTable.tsx scales them.
-*/
-type ValueLine = { rank: number; overall: number; name: string; team: string; min: number; glue: number; up: number; down: number; salary: number; aav: number };
-
-const VALUE = { season: "2026-27", players: 124, unlisted: 3, asOf: "Nov 11, 2026", scale: 12.782 };
-
-const VALUE_LINES: ValueLine[] = [
-  { rank: 1, overall: 2, name: "Matisse Thybulle", team: "LAL", min: 294.4, glue: 6.59, up: 7.872, down: -1.282, salary: 2449421, aav: 2449421 },
-  { rank: 2, overall: 6, name: "Jaylen Wells", team: "MEM", min: 269.6, glue: 5.03, up: 6.443, down: -1.415, salary: 2296271, aav: 2391633 },
-  { rank: 3, overall: 7, name: "Ryan Kalkbrenner", team: "CHA", min: 206.5, glue: 5.01, up: 8.518, down: -3.504, salary: 2411090, aav: 2557563 },
-  { rank: 4, overall: 10, name: "Moussa Diabaté", team: "CHA", min: 258.6, glue: 4.76, up: 7.992, down: -3.233, salary: 2461462, aav: 2461462 },
-  { rank: 5, overall: 13, name: "Jamal Shead", team: "TOR", min: 242.5, glue: 4.26, up: 7.287, down: -3.031, salary: 2296271, aav: 6574068 },
-  { rank: 6, overall: 16, name: "Baylor Scheierman", team: "BOS", min: 219.7, glue: 3.83, up: 5.736, down: -1.909, salary: 2744040, aav: 3848517 },
-  { rank: 7, overall: 20, name: "Trey Lyles", team: "MIN", min: 203.1, glue: 3.39, up: 4.874, down: -1.481, salary: 2449421, aav: 2449421 },
-  { rank: 8, overall: 27, name: "Ziaire Williams", team: "LAL", min: 221.3, glue: 3.06, up: 4.924, down: -1.862, salary: 2449421, aav: 2449421 },
-  { rank: 9, overall: 12, name: "Ja'Kobe Walter", team: "TOR", min: 295.8, glue: 4.48, up: 6.043, down: -1.556, salary: 3811800, aav: 4840986 },
-  { rank: 10, overall: 29, name: "Sidy Cissoko", team: "POR", min: 225, glue: 2.88, up: 5.404, down: -2.523, salary: 2497812, aav: 2497812 },
-  { rank: 11, overall: 35, name: "Ryan Dunn", team: "PHX", min: 176, glue: 2.75, up: 4.747, down: -2.0, salary: 2784240, aav: 3904897 },
-  { rank: 12, overall: 55, name: "Sion James", team: "CHA", min: 280.8, glue: 2.07, up: 4.158, down: -2.087, salary: 2411090, aav: 2557563 },
-  { rank: 13, overall: 26, name: "Miles McBride", team: "NYK", min: 180.7, glue: 3.12, up: 4.78, down: -1.665, salary: 3956523, aav: 3956523 },
-  { rank: 14, overall: 65, name: "Tyrese Proctor", team: "CLE", min: 164.7, glue: 1.61, up: 4.806, down: -3.195, salary: 2150917, aav: 2470839 },
-];
+function ordinal(n: number) {
+  const tens = n % 100;
+  const suffix = tens > 10 && tens < 14 ? "th" : (["th", "st", "nd", "rd"][n % 10] ?? "th");
+  return `${n}${suffix}`;
+}
 
 /* lib/format.ts money, and the ratio the value page sorts by. */
 const money = (x: number) => `$${(x / 1e6).toFixed(1)}M`;
 const perMillion = (l: ValueLine) => l.glue / (l.salary / 1e6);
-
-/* ─── Toumani Camara: /player/1641739 ───────────────────────────────────── */
-
-const PLAYER = {
-  name: "Toumani Camara",
-  sub: "POR · 4 qualified seasons, 2023-24 to 2026-27",
-  deal: "$18.1M this season, $20.3M a year on his deal",
-  figures: [
-    { label: "Career GLUE", value: 22.31, note: "rank 44 of 1,146" },
-    { label: "Per season", value: 7.44, note: "over 3 completed seasons" },
-    { label: "Best season", value: 10.54, note: "2024-25" },
-    { label: "This season", value: 2.89, note: "rank 28 of 253, in progress" },
-  ],
-  seasons: [
-    { season: "2023-24", glue: 3.32, inProgress: false },
-    { season: "2024-25", glue: 10.54, inProgress: false },
-    { season: "2025-26", glue: 8.45, inProgress: false },
-    { season: "2026-27", glue: 2.89, inProgress: true },
-  ],
-};
 
 /* ─── shared pieces ─────────────────────────────────────────────────────── */
 
@@ -305,8 +133,10 @@ const Meta = ({ children, className }: { children: ReactNode; className?: string
   <p className={cn("font-mono t-12 leading-[1.35] text-muted", className)}>{children}</p>
 );
 
-/** The site header: mark, wordmark, the acronym, and the four sections. */
-function SiteHeader({ current }: { current: "Nights" | "Seasons" | "Careers" | "Method" }) {
+const SECTIONS = ["Nights", "Seasons", "Teams", "Careers", "Compare", "Method"] as const;
+
+/** The site header: mark, wordmark, the acronym, the six sections and the search, which / opens. */
+function SiteHeader({ current }: { current: (typeof SECTIONS)[number] }) {
   return (
     <div className="flex h-14 items-center justify-between border-b border-line px-6">
       <span className="flex items-center gap-2">
@@ -314,18 +144,23 @@ function SiteHeader({ current }: { current: "Nights" | "Seasons" | "Careers" | "
         <span className="font-display t-28 font-semibold leading-none tracking-[0.02em]">GLUE</span>
         <span className="ml-1 whitespace-nowrap t-13 text-muted">{ACRONYM}</span>
       </span>
-      <span className="flex gap-1 t-15">
-        {(["Nights", "Seasons", "Careers", "Method"] as const).map((l) => (
+      <span className="flex items-center t-14.5">
+        {SECTIONS.map((l) => (
           <span
             key={l}
             className={cn(
-              "flex h-8 items-center px-3",
+              "flex h-8 items-center px-2.5",
               l === current ? "font-medium text-ink shadow-[inset_0_calc(var(--px)*-2)_0_var(--ink)]" : "text-secondary"
             )}
           >
             {l}
           </span>
         ))}
+        <span className={cn("ml-3 flex h-8.5 items-center gap-2 r-8 border bg-card pl-2.5 pr-1.5 t-14 text-secondary", STRONG)}>
+          <Icon d={SEARCH} className="h-4 w-4" />
+          Search
+          <span className={cn("ml-2 grid h-5.5 w-5.5 place-items-center r-4 border font-mono t-11 text-muted", STRONG)}>/</span>
+        </span>
       </span>
     </div>
   );
@@ -351,6 +186,9 @@ const CHEVRON_LEFT = ["m15 18-6-6 6-6"];
 const CHEVRON_RIGHT = ["m9 18 6-6-6-6"];
 const CHEVRON_DOWN = ["m6 9 6 6 6-6"];
 const ARROW_DOWN = ["M12 5v14", "m19 12-7 7-7-7"];
+const LINK_ICON = ["M9 17H7A5 5 0 0 1 7 7h2", "M15 7h2a5 5 0 1 1 0 10h-2", "M8 12h8"];
+const PICTURE = ["M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z", "M9 11a2 2 0 1 0 0-4 2 2 0 0 0 0 4z", "m21 15-3.09-3.09a2 2 0 0 0-2.82 0L6 21"];
+const SWAP = ["M8 3 4 7l4 4", "M4 7h16", "m16 21 4-4-4-4", "M20 17H4"];
 const SEARCH = ["M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16z", "m21 21-4.34-4.34"];
 
 /** components/Pickers.tsx: step back, jump, step forward. An arrow with nowhere to go is dimmed. */
@@ -399,13 +237,13 @@ const LEDGER_FULL: LedgerSize = {
 
 const LEDGER_TILE: LedgerSize = {
   cols: "grid-cols-[minmax(0,1fr)_calc(var(--px)*34)_calc(var(--px)*104)_calc(var(--px)*50)] gap-x-2.5",
-  row: "h-6.5",
+  row: "h-5.25",
   head: "h-7",
   text: "t-12.5",
   num: "t-12",
   small: "t-10.5",
-  gap: "mt-3",
-  total: "mt-3 h-10 t-14",
+  gap: "mt-2",
+  total: "mt-2 h-9 t-14",
 };
 
 const LEDGER_LARGE: LedgerSize = {
@@ -486,21 +324,77 @@ function Strip({ c, sums, scale, className }: { c?: number[]; sums?: { up: numbe
 
 const where = (l: Line) => (l.opp ? `${l.team} ${l.home ? "vs" : "at"} ${l.opp}` : l.team);
 
-/** The leader's card head from components/Lead.tsx: rank, the highlighted name, the line, the score. */
-function LeadHead({ line, context, name, figure, className }: { line: Line; context: string; name: string; figure: string; className?: string }) {
+/** components/Face.tsx: a round photo beside a name on every list. */
+const Face = ({ line, className }: { line: { espn: number }; className?: string }) => (
+  <Headshot league="nba" id={line.espn} className={cn("h-10 w-10 r-20", className)} />
+);
+
+/** components/Hero.tsx: the name over two lines, the score under it, and a bust that stands on the rule. */
+function Hero({
+  espn,
+  words,
+  kicker,
+  glue,
+  note,
+  marked,
+  name,
+  figure,
+  bust,
+  className,
+}: {
+  espn: number;
+  words: string[];
+  kicker: string;
+  glue: number;
+  note?: string;
+  /** The highlighter, for whoever leads a board. */
+  marked?: boolean;
+  name: string;
+  figure: string;
+  /** Width of the photo. It overlaps the text column, under the type. */
+  bust: string;
+  className?: string;
+}) {
   return (
-    <div className={cn("flex items-start justify-between gap-4", className)}>
-      <div className="min-w-0">
-        <Meta>Rank {line.rank}</Meta>
-        <p className={cn("mt-1 whitespace-nowrap font-display font-medium leading-none", name)}>
-          <span className="glue-hl glue-hl-pad">{line.name}</span>
+    <div className={cn("relative border-b-[calc(var(--px)*2)] border-ink", className)}>
+      <Headshot league="nba" id={espn} className={cn("absolute bottom-0 right-0 aspect-[600/436] bg-transparent", bust)} />
+      <div className="relative">
+        <Meta>{kicker}</Meta>
+        <p className={cn("mt-2 font-display font-semibold leading-[0.95] tracking-[-0.01em]", name)}>
+          {words.map((w) => (
+            <span key={w} className="block">
+              <span className={cn(marked && "glue-hl glue-hl-pad")}>{w}</span>
+            </span>
+          ))}
         </p>
-        <p className="mt-2 t-14 leading-[1.4] text-secondary">{context}</p>
+        <div className="mt-3 grid gap-1.5">
+          <span className={cn("font-display font-medium leading-[0.9] tnum", figure, glue < 0 ? DEBIT : "text-accent")}>{signed(glue)}</span>
+          {note && <Meta>{note}</Meta>}
+        </div>
       </div>
-      <div className="grid shrink-0 justify-items-end gap-1">
-        <Meta>GLUE</Meta>
-        <span className={cn("font-display font-medium leading-[0.9] text-accent tnum", figure)}>{signed(line.glue)}</span>
-      </div>
+    </div>
+  );
+}
+
+/** The first name on its own line, the rest under it, as the site breaks a name. */
+const nameLines = (name: string) => {
+  const at = name.indexOf(" ");
+  return [name.slice(0, at), name.slice(at + 1)];
+};
+
+/** components/ShareButton.tsx on a desk: the address, or the page's picture, to the clipboard. */
+function ShareActions({ className }: { className?: string }) {
+  const button = cn("flex h-8.5 items-center gap-2 r-8 border bg-card px-3 t-13.5 text-secondary", STRONG);
+  return (
+    <div className={cn("flex gap-2", className)}>
+      <span className={button}>
+        <Icon d={LINK_ICON} className="h-4 w-4" />
+        Copy link
+      </span>
+      <span className={button}>
+        <Icon d={PICTURE} className="h-4 w-4" />
+        Copy image
+      </span>
     </div>
   );
 }
@@ -517,9 +411,10 @@ function Runners({ title, lines, scale }: { title: string; lines: Line[]; scale:
         {lines.map((l) => (
           <div
             key={l.rank}
-            className="grid h-13 grid-cols-[calc(var(--px)*24)_minmax(0,1fr)_calc(var(--px)*88)_calc(var(--px)*56)] items-center gap-x-3 border-b border-line"
+            className="grid h-14 grid-cols-[calc(var(--px)*24)_calc(var(--px)*40)_minmax(0,1fr)_calc(var(--px)*76)_calc(var(--px)*52)] items-center gap-x-2.5 border-b border-line"
           >
             <span className="text-right font-mono t-13 text-muted tnum">{l.rank}</span>
+            <Face line={l} />
             <span className="grid min-w-0 leading-[1.35]">
               <span className={cn("w-fit max-w-full truncate t-15 font-medium", LINK)}>
                 {l.name}
@@ -542,7 +437,7 @@ export function GlueNightFull() {
     <Surface
       w={960}
       brand="glue"
-      label={`GLUE Index, ${NIGHT.title}, ${NIGHT.year}: ${NIGHT_LEADER.name} leads the night at ${signed(NIGHT_LEADER.glue)}, with his ledger of seven credits and seven debits, the next nine players and the bottom three.`}
+      label={`GLUE Index, ${NIGHT.title}, ${NIGHT.year}: ${NIGHT_LEADER.name} leads the night at ${signed(NIGHT_LEADER.glue)}, with his photo, a sentence on why, his ledger of seven credits and seven debits, the next nine players and the bottom three.`}
       className="bg-ground"
     >
       <SiteHeader current="Nights" />
@@ -553,11 +448,11 @@ export function GlueNightFull() {
             <p className="mt-1 font-display t-64 font-medium leading-none tracking-[-0.01em]">
               {NIGHT.title} <span className="font-normal text-muted">{NIGHT.year}</span>
             </p>
-            <p className="mt-2 t-15 leading-[1.6] text-secondary">
-              {NIGHT.games.length} games · {NIGHT.players} players at 15+ minutes ·{" "}
-              <span className="whitespace-nowrap">
-                scored against {count(NIGHT.baseline.games)} player-games, {NIGHT.baseline.range}
-              </span>
+            <p className="mt-3 t-14 leading-[1.6] text-secondary">
+              <span className={LINK}>GLUE</span> is gritty, low-usage, errorless play: possessions won, minus mistakes. Zero is average
+            </p>
+            <p className="t-14 leading-[1.6] text-secondary">
+              {NIGHT.games.length} games · {NIGHT.players} players at 15+ minutes
             </p>
           </div>
           <Picker value={NIGHT.short} nextDisabled />
@@ -578,20 +473,34 @@ export function GlueNightFull() {
 
         <div className="mt-6 grid grid-cols-[minmax(0,7fr)_minmax(0,5fr)] items-start gap-7">
           <div className="r-12 border border-line bg-card p-6">
-            <LeadHead line={NIGHT_LEADER} context={nightContext(NIGHT_LEADER)} name="t-48" figure="t-72" className="mb-6" />
+            <Hero
+              espn={NIGHT_LEADER.espn}
+              words={nameLines(NIGHT_LEADER.name)}
+              kicker="Rank 1 by GLUE"
+              glue={NIGHT_LEADER.glue}
+              marked
+              name="t-88"
+              figure="t-72"
+              bust="w-80"
+              className="pb-4"
+            />
+            <p className="mt-3 t-14 leading-[1.5] text-secondary">{nightContext(NIGHT_LEADER)}</p>
+            <p className="mb-6 mt-3 text-pretty t-19 leading-[1.4]">{NIGHT.verdict}</p>
             <Ledger v={NIGHT_LEADER.v} c={NIGHT_LEADER.c} glue={NIGHT_LEADER.glue} size={LEDGER_FULL} />
+            <ShareActions className="mt-2" />
           </div>
           <div className="grid gap-8 pt-6">
             <Runners title="Next nine" lines={NIGHT_RUNNERS} scale={scale} />
             <Runners title="Bottom three" lines={NIGHT_LAST} scale={scale} />
           </div>
         </div>
+        <Meta className="mt-6">{NIGHT.baseline}</Meta>
       </div>
     </Surface>
   );
 }
 
-/** The night's lead as a fragment: the leader's card, with the whole ledger under his name. */
+/** The night's lead as a fragment: the leader's card, with the sentence the site writes and the whole ledger. */
 export function GlueNight() {
   return (
     <Surface
@@ -606,7 +515,19 @@ export function GlueNight() {
           <Meta className="t-11">{NIGHT.short}</Meta>
         </div>
         <div className="r-12 border border-line bg-card px-4 pb-2 pt-4">
-          <LeadHead line={NIGHT_LEADER} context={nightContext(NIGHT_LEADER)} name="t-38" figure="t-52" className="mb-3.5" />
+          <Hero
+            espn={NIGHT_LEADER.espn}
+            words={nameLines(NIGHT_LEADER.name)}
+            kicker="Rank 1 by GLUE"
+            glue={NIGHT_LEADER.glue}
+            marked
+            name="t-54"
+            figure="t-48"
+            bust="w-58"
+            className="pb-3"
+          />
+          <p className="mt-2.5 t-12.5 leading-[1.5] text-secondary">{nightContext(NIGHT_LEADER)}</p>
+          <p className="mb-2.5 mt-1.5 text-pretty t-14.5 leading-[1.4]">{NIGHT.verdict}</p>
           <Ledger v={NIGHT_LEADER.v} c={NIGHT_LEADER.c} glue={NIGHT_LEADER.glue} size={LEDGER_TILE} />
         </div>
       </div>
@@ -687,7 +608,7 @@ function Views({ current, value, size, className }: { current: "Everyone" | "Sta
 const SearchBox = ({ className }: { className?: string }) => (
   <span className={cn("flex h-9 items-center gap-2 r-8 border bg-card px-3 t-15 text-muted", STRONG, className)}>
     <Icon d={SEARCH} className="h-4 w-4" />
-    Search
+    Player or team
   </span>
 );
 
@@ -727,14 +648,14 @@ export function GlueSeasonFull() {
           <div className={cn("glue-board h-8 border-b font-mono t-12 text-muted", STRONG)}>
             <span className="pr-2 text-right">#</span>
             <span className="font-sans t-14">Player</span>
-            <span className="font-sans t-13">Team</span>
-            <span className="pr-1.5 text-right">GP</span>
-            <span className="pr-1.5 text-right">Min</span>
             <span className="flex items-center justify-end gap-1 pr-1.5 text-ink">
               GLUE
               <Icon d={ARROW_DOWN} className="h-3 w-3" />
             </span>
             <span />
+            <span className="font-sans t-13">Team</span>
+            <span className="pr-1.5 text-right">GP</span>
+            <span className="pr-1.5 text-right">Min</span>
             {ORDER.map((i, n) => (
               <span key={i} className={cn("flex h-full items-center justify-end pr-1.5 t-11.5", isStart(n) && start)}>
                 {COMPONENTS[i].short}
@@ -744,16 +665,17 @@ export function GlueSeasonFull() {
           {SEASON_LINES.map((l, r) => (
             <div key={l.rank} className={cn("glue-board h-9", r < SEASON_LINES.length - 1 && "border-b border-line")}>
               <span className="pr-2 text-right font-mono text-muted tnum">{l.rank}</span>
-              <span className="truncate pr-2 t-14 font-medium leading-[1.6]">
-                <span className={LINK}>{l.name}</span>
+              <span className="flex min-w-0 items-center gap-2 pr-1 t-14 font-medium leading-[1.6]">
+                <Face line={l} className="h-7 w-7 r-14" />
+                <span className={cn("whitespace-nowrap", LINK)}>{l.name}</span>
+              </span>
+              <span className={cn(cell, "font-medium")}>{signed(l.glue)}</span>
+              <span className="flex justify-center">
+                <Strip c={l.c} scale={SEASON_TABLE_SCALE} className="w-15" />
               </span>
               <span className="text-secondary">{l.team}</span>
               <span className={cell}>{l.gp}</span>
               <span className={cell}>{count(l.min)}</span>
-              <span className={cn(cell, "font-medium")}>{signed(l.glue)}</span>
-              <span className="flex justify-center">
-                <Strip c={l.c} scale={SEASON_TABLE_SCALE} className="w-20" />
-              </span>
               {ORDER.map((i, n) => (
                 <span
                   key={i}
@@ -773,7 +695,7 @@ export function GlueSeasonFull() {
 /** The season board as a fragment: the top eight with the hurt and helped strip beside each score. */
 export function GlueSeason() {
   const rows = SEASON_LINES.slice(0, 8);
-  const cols = "grid grid-cols-[calc(var(--px)*30)_minmax(0,1fr)_calc(var(--px)*40)_calc(var(--px)*76)_calc(var(--px)*56)] items-center";
+  const cols = "grid grid-cols-[calc(var(--px)*26)_minmax(0,1fr)_calc(var(--px)*34)_calc(var(--px)*60)_calc(var(--px)*56)] items-center";
   return (
     <Surface
       w={400}
@@ -802,9 +724,12 @@ export function GlueSeason() {
           {rows.map((l, r) => (
             <div key={l.rank} className={cn(cols, "h-9", r < rows.length - 1 && "border-b border-line")}>
               <span className="pr-2 text-right font-mono t-12 text-muted tnum">{l.rank}</span>
-              <span className="truncate pr-2 t-13.5 font-medium">{l.name}</span>
+              <span className="flex min-w-0 items-center gap-2 t-13.5 font-medium leading-[1.5]">
+                <Face line={l} className="h-6.5 w-6.5 r-14" />
+                <span className="whitespace-nowrap">{l.name}</span>
+              </span>
               <span className="t-12.5 text-secondary">{l.team}</span>
-              <Strip c={l.c} scale={SEASON_TABLE_SCALE} className="w-17" />
+              <Strip c={l.c} scale={SEASON_TABLE_SCALE} className="w-14" />
               <span className="pr-3.5 text-right font-mono t-12.5 font-medium tnum">{signed(l.glue)}</span>
             </div>
           ))}
@@ -815,6 +740,8 @@ export function GlueSeason() {
 }
 
 /* ─── value: app/season/[season]/value/page.tsx, components/ValueTable.tsx ─ */
+
+const VALUE_SUB = `${VALUE.players} players by GLUE per $1M of this season’s salary`;
 
 /** The value view: positive scores with a listed contract, ranked by GLUE per $1M of salary. */
 export function GlueValueFull() {
@@ -830,10 +757,7 @@ export function GlueValueFull() {
       <div className="px-5 pb-8 pt-8">
         <div className="flex items-end justify-between gap-6 px-1">
           <SeasonHead label="Most GLUE per dollar" season={VALUE.season} inProgress title="t-64" sub="t-15">
-            <span className="whitespace-nowrap">{VALUE.players} players with a positive score and a listed contract</span> ·{" "}
-            <span className="whitespace-nowrap">ranked by GLUE per $1M of this season&rsquo;s salary</span> ·{" "}
-            <span className="whitespace-nowrap">contracts from Basketball Reference, {VALUE.asOf}</span> ·{" "}
-            <span className="whitespace-nowrap">{VALUE.unlisted} qualified players have no listed contract, mostly two-way deals</span>
+            {VALUE_SUB}
           </SeasonHead>
           <Picker value={VALUE.season} prevDisabled nextDisabled />
         </div>
@@ -848,6 +772,10 @@ export function GlueValueFull() {
           <div className={cn("glue-value h-8 border-b font-mono t-12 text-muted", STRONG)}>
             <span className={num}>#</span>
             <span className="font-sans t-14">Player</span>
+            <span className="flex items-center justify-end gap-1 whitespace-nowrap pr-4 text-ink">
+              GLUE per $1M
+              <Icon d={ARROW_DOWN} className="h-3 w-3" />
+            </span>
             <span className="font-sans t-13">Team</span>
             <span className={num}>Min</span>
             <span className={num}>GLUE</span>
@@ -855,17 +783,15 @@ export function GlueValueFull() {
             <span className={num}>Overall</span>
             <span className={num}>Salary</span>
             <span className={num}>AAV</span>
-            <span className="flex items-center justify-end gap-1 whitespace-nowrap pr-4 text-ink">
-              GLUE per $1M
-              <Icon d={ARROW_DOWN} className="h-3 w-3" />
-            </span>
           </div>
           {VALUE_LINES.map((l, r) => (
             <div key={l.rank} className={cn("glue-value h-9", r < VALUE_LINES.length - 1 && "border-b border-line")}>
               <span className={cn(num, "text-muted")}>{l.rank}</span>
-              <span className="truncate pr-2 t-14 font-medium leading-[1.6]">
-                <span className={LINK}>{l.name}</span>
+              <span className="flex min-w-0 items-center gap-2 pr-1 t-14 font-medium leading-[1.6]">
+                <Face line={l} className="h-7 w-7 r-14" />
+                <span className={cn("whitespace-nowrap", LINK)}>{l.name}</span>
               </span>
+              <span className="pr-4 text-right font-mono font-medium tnum">{signed(perMillion(l))}</span>
               <span className="text-secondary">{l.team}</span>
               <span className={num}>{count(l.min)}</span>
               <span className={num}>{signed(l.glue)}</span>
@@ -875,10 +801,13 @@ export function GlueValueFull() {
               <span className={num}>{l.overall}</span>
               <span className={num}>{money(l.salary)}</span>
               <span className={num}>{money(l.aav)}</span>
-              <span className="pr-4 text-right font-mono font-medium tnum">{signed(perMillion(l))}</span>
             </div>
           ))}
         </div>
+        <p className="mt-3 px-1 t-13 leading-[1.5] text-muted">
+          Players above zero with a listed contract. {VALUE.unlisted} qualified players have none, mostly two-way deals. Contracts from
+          Basketball Reference, {VALUE.asOf}
+        </p>
       </div>
     </Surface>
   );
@@ -887,7 +816,7 @@ export function GlueValueFull() {
 /** The value view as a fragment: the top eight, with the score, the salary and the ratio between them. */
 export function GlueValue() {
   const rows = VALUE_LINES.slice(0, 8);
-  const cols = "grid grid-cols-[calc(var(--px)*30)_minmax(0,1fr)_calc(var(--px)*50)_calc(var(--px)*58)_calc(var(--px)*128)] items-center";
+  const cols = "grid grid-cols-[calc(var(--px)*26)_minmax(0,1fr)_calc(var(--px)*50)_calc(var(--px)*52)_calc(var(--px)*110)] items-center";
   const num = "text-right font-mono tnum";
   return (
     <Surface
@@ -899,8 +828,7 @@ export function GlueValue() {
       <div className="px-4 pb-4 pt-5">
         <div className="px-1">
           <SeasonHead label="Most GLUE per dollar" season={VALUE.season} inProgress title="t-48" sub="t-13">
-            <span className="block whitespace-nowrap">{VALUE.players} players with a positive score and a listed contract</span>
-            <span className="block whitespace-nowrap">ranked by GLUE per $1M of this season&rsquo;s salary</span>
+            {VALUE_SUB}
           </SeasonHead>
           <Views current="Value" value size="h-7.5 px-2.5 t-12.5" className="mt-3" />
         </div>
@@ -918,7 +846,10 @@ export function GlueValue() {
           {rows.map((l, r) => (
             <div key={l.rank} className={cn(cols, "h-9", r < rows.length - 1 && "border-b border-line")}>
               <span className="pr-2 text-right font-mono t-12 text-muted tnum">{l.rank}</span>
-              <span className="truncate pr-2 t-13.5 font-medium">{l.name}</span>
+              <span className="flex min-w-0 items-center gap-2 t-13.5 font-medium leading-[1.5]">
+                <Face line={l} className="h-6.5 w-6.5 r-14" />
+                <span className="whitespace-nowrap">{l.name}</span>
+              </span>
               <span className={cn(num, "t-12")}>{signed(l.glue)}</span>
               <span className={cn(num, "t-12")}>{money(l.salary)}</span>
               <span className={cn(num, "pr-3.5 t-12.5 font-medium")}>{signed(perMillion(l))}</span>
@@ -940,6 +871,8 @@ function SeasonChart() {
   const top = Math.max(0, ...seasons.map((s) => s.glue));
   const bottom = Math.max(0, ...seasons.map((s) => -s.glue));
   const span = top + bottom || 1;
+  /* A season still being played is nobody's best yet. */
+  const best = seasons.filter((s) => !s.inProgress).reduce((a, s) => (s.glue > a.glue ? s : a)).season;
   const upHeight = Math.round((top / span) * CHART_HEIGHT);
   return (
     <div className="grid justify-start gap-2" style={{ gridTemplateColumns: `repeat(${seasons.length}, ${px(64)})` }}>
@@ -948,10 +881,12 @@ function SeasonChart() {
         return (
           <div key={s.season} className="grid">
             <span className={cn("flex flex-col justify-end border-b", STRONG)} style={{ height: px(upHeight + 20) }}>
-              <span className="text-center font-mono t-11.5 leading-[1.7] text-accent tnum">{signed(s.glue, 1)}</span>
+              <span className={cn("text-center font-mono t-11.5 leading-[1.7] tnum", s.season === best ? "bg-[#f4c430] text-ink" : "text-accent")}>{signed(s.glue, 1)}</span>
               <span className={cn("block w-full", s.inProgress ? "glue-bar-open" : "bg-accent")} style={{ height: px(size) }} />
             </span>
-            <span className="mt-2 text-center font-mono t-11.5 leading-[1.35] text-muted tnum">{s.season.slice(2)}</span>
+            <span className="mt-2 text-center font-mono t-11.5 leading-[1.35] text-muted tnum">{s.season.slice(2)}
+              {s.season === best && <span className="block">best</span>}
+            </span>
           </div>
         );
       })}
@@ -959,39 +894,256 @@ function SeasonChart() {
   );
 }
 
-/** A player page as a fragment: the four headline figures, then GLUE by season. */
+/** components/RankBar.tsx: where a season sits among everyone who qualified, better to the right. */
+function RankBar() {
+  const { rank, of, above } = PLAYER;
+  const at = (n: number) => `${((of - n) / (of - 1)) * 100}%`;
+  const zero = at(above + 0.5);
+  return (
+    <div className="mt-3">
+      <div className="relative h-4">
+        <span className={cn("absolute left-0 top-1/2 h-[calc(var(--px)*3)] -translate-y-1/2", DEBIT_BG)} style={{ width: zero }} />
+        <span className="absolute right-0 top-1/2 h-[calc(var(--px)*3)] -translate-y-1/2 bg-accent" style={{ left: zero }} />
+        <span className="absolute inset-y-0 w-1.5 -translate-x-1/2 border border-ink bg-[#f4c430]" style={{ left: at(rank) }} />
+      </div>
+      <div className="relative mt-1 flex justify-between font-mono t-11 leading-[1.35] text-muted">
+        <span>{ordinal(of)}</span>
+        <span className="absolute -translate-x-1/2" style={{ left: zero }}>
+          average
+        </span>
+        <span>1st</span>
+      </div>
+    </div>
+  );
+}
+
+/** components/FormStrip.tsx: ten nights as ten bars, oldest first. */
+function FormStrip() {
+  const top = Math.max(1, ...PLAYER.last10);
+  const bottom = Math.max(0, ...PLAYER.last10.map((x) => -x));
+  const pct = (x: number) => `${(x / (top + bottom)) * 100}%`;
+  return (
+    <div className="mt-2 grid h-14 grid-cols-10">
+      {PLAYER.last10.map((x, i) => (
+        <span key={i} className="relative">
+          <span className={cn("absolute inset-x-0 h-px", STRONG_BG)} style={{ bottom: pct(bottom) }} />
+          <span
+            className={cn("absolute inset-x-[15%]", x < 0 ? DEBIT_BG : "bg-accent")}
+            style={x < 0 ? { top: pct(top), height: pct(-x) } : { bottom: pct(bottom), height: pct(x) }}
+          />
+        </span>
+      ))}
+    </div>
+  );
+}
+
+/** A player page as a fragment: his score and why, where it ranks, GLUE by season and his last ten nights. */
 export function GluePlayer() {
   return (
     <Surface
       w={420}
       brand="glue"
-      label={`GLUE Index player page for ${PLAYER.name}: career GLUE ${signed(PLAYER.figures[0].value)}, ${PLAYER.figures[0].note}, with a bar for each of his four qualified seasons.`}
+      label={`GLUE Index player page for ${PLAYER.name.join(" ")}: ${signed(PLAYER.glue)}, ${PLAYER.verdict} Under it a bar for each of his four qualified seasons and one for each of his last ten games.`}
       className="bg-ground"
     >
       <div className="px-5 pb-5 pt-5">
-        <Meta className="t-11">Player</Meta>
-        <p className="mt-1 font-display t-48 font-medium leading-none tracking-[-0.01em]">{PLAYER.name}</p>
-        <p className="mt-2 t-13.5 leading-[1.45] text-secondary">
-          {PLAYER.sub}
-          <span className="block whitespace-nowrap">{PLAYER.deal}</span>
-        </p>
+        <Hero
+          espn={PLAYER.espn}
+          words={PLAYER.name}
+          kicker={PLAYER.team}
+          glue={PLAYER.glue}
+          note="Season score"
+          name="t-62"
+          figure="t-48"
+          bust="w-58"
+          className="pb-3"
+        />
+        <p className="mt-3 text-pretty t-15 leading-[1.4]">{PLAYER.verdict}</p>
+        <RankBar />
 
-        <div className={cn("mt-4 grid grid-cols-2 border-t", STRONG)}>
-          {PLAYER.figures.map((f, i) => (
-            <div key={f.label} className={cn("border-b border-line py-3", i % 2 === 1 && "border-l pl-4")}>
-              <p className="t-12.5 leading-[1.5] text-secondary">{f.label}</p>
-              <p className={cn("font-display t-40 font-medium leading-none tnum", f.value < 0 && DEBIT)}>{signed(f.value)}</p>
-              <p className="mt-1 font-mono t-10.5 leading-[1.35] text-muted">{f.note}</p>
-            </div>
-          ))}
-        </div>
-
-        <div className="mt-5 r-12 border border-line bg-card px-4 pb-4 pt-3.5">
+        <div className="mt-4 r-12 border border-line bg-card px-4 pb-3 pt-3.5">
           <p className="t-13.5 font-medium">GLUE by season</p>
+          <p className="t-12.5 text-secondary">{PLAYER.career}</p>
           <div className="mt-1">
             <SeasonChart />
           </div>
         </div>
+
+        <p className="mt-4 t-13.5 font-medium">Last 10 games</p>
+        <p className="t-12.5 text-secondary">
+          <span className="font-mono text-accent tnum">{signed(PLAYER.last10Avg)}</span> average night score
+        </p>
+        <FormStrip />
+      </div>
+    </Surface>
+  );
+}
+
+/* ─── compare: components/Compare.tsx, CompareSide.tsx, BridgeTable.tsx ─── */
+
+/*
+  lib/compare.ts: the gap between two scores as a staircase, in hundredths, so
+  the rows on screen add up to the gap on screen. Columns worth under a quarter
+  of a point are folded into one row.
+*/
+function bridge(a: Line, b: Line) {
+  const start = Math.round(a.glue * 100);
+  const gap = Math.round(b.glue * 100) - start;
+  const steps = COMPONENTS.map((_, i) => ({ i, gap: Math.round((b.c[i] - a.c[i]) * 100) })).sort(
+    (x, y) => Math.abs(y.gap) - Math.abs(x.gap) || x.i - y.i
+  );
+  const big = steps.filter((s) => Math.abs(s.gap) >= 25).length;
+  const main = steps.slice(0, Math.min(9, Math.max(3, big)));
+  const folded = steps.length - main.length;
+  const rows = [
+    ...main.map((s) => ({
+      label: COMPONENTS[s.i].label,
+      note: `${componentValue(s.i, a.v[s.i])} → ${componentValue(s.i, b.v[s.i])}`,
+      gap: s.gap,
+    })),
+    { label: "Everything else", note: `${folded} more columns`, gap: gap - main.reduce((t, s) => t + s.gap, 0) },
+  ];
+  const stands = rows.reduce((at, r) => [...at, at[at.length - 1] + r.gap], [start]);
+  return { gap, rows, stands };
+}
+
+const lastWord = (l: Line) => nameLines(l.name)[1];
+
+function CompareSide({ line, ahead, className }: { line: Line; ahead: boolean; className?: string }) {
+  const [first, last] = nameLines(line.name);
+  return (
+    <div className={cn("min-w-0", className)}>
+      <Face line={line} className="h-18 w-18 r-36" />
+      <p className="mt-3 font-display font-medium leading-none">
+        <span className="block t-22 leading-[1.1] text-secondary">{first}</span>
+        <span className={cn("t-36", ahead && "glue-hl glue-hl-pad")}>{last}</span>
+      </p>
+      <p className={cn("mt-2 font-display t-64 font-medium leading-[0.9] tnum", line.glue < 0 ? DEBIT : "text-accent")}>{signed(line.glue)}</p>
+      <p className="mt-2 t-13.5 leading-[1.45] text-secondary">
+        <span className="block">
+          {line.team} · {COMPARE.season}
+        </span>
+        <span className="block">
+          {ordinal(line.rank)} of {COMPARE.of}
+        </span>
+        <span className="block">
+          {line.gp} games, {count(line.min)} min
+        </span>
+      </p>
+    </div>
+  );
+}
+
+/* What lib/compare.ts writes for this pair. */
+const COMPARE_VERDICT =
+  "Victor Wembanyama beats Luka Dončić by 12.13 GLUE so far in 2026-27. Most of the gap is more recovered blocks. Dončić wins back 1.66 with more threes.";
+
+/** The staircase: it starts at one score, each column moves it, and it lands on the other. */
+function Bridge({ a, b, row, cols }: { a: Line; b: Line; row: string; cols: string }) {
+  const { gap, rows, stands } = bridge(a, b);
+  const low = Math.min(...stands);
+  const span = Math.max(1, Math.max(...stands) - low);
+  const at = (x: number) => ((x - low) / span) * 100;
+  const line = cn("grid items-center gap-x-3 border-b border-line", cols);
+  const end = (l: Line) => (
+    <div className={cn(line, "h-9 font-medium")}>
+      <span className="t-14">{lastWord(l)}</span>
+      <span className="relative self-stretch">
+        <span
+          className="absolute top-1/2 h-3.5 w-1.5 -translate-x-1/2 -translate-y-1/2 border border-ink bg-[#f4c430]"
+          style={{ left: `${at(Math.round(l.glue * 100))}%` }}
+        />
+      </span>
+      <span className={cn("text-right font-mono t-13 tnum", l.glue < 0 ? DEBIT : "text-accent")}>{signed(l.glue)}</span>
+    </div>
+  );
+  return (
+    <div className={cn("border-t leading-none", STRONG)}>
+      {end(a)}
+      {rows.map((r, n) => {
+        const [x, y] = [at(stands[n]), at(stands[n + 1])];
+        return (
+          <div key={r.label} className={cn(line, row)}>
+            <span className="grid gap-1">
+              <span className="whitespace-nowrap t-14">{r.label}</span>
+              <span className="font-mono t-11.5 text-muted">{r.note}</span>
+            </span>
+            <span className="relative self-stretch">
+              <span className={cn("absolute -top-1/2 h-full w-px", STRONG_BG)} style={{ left: `${x}%` }} />
+              <span
+                className={cn("absolute top-1/2 h-3 -translate-y-1/2", r.gap < 0 ? DEBIT_BG : "bg-accent")}
+                style={{ left: `${Math.min(x, y)}%`, width: `max(calc(var(--px) * 2), ${Math.abs(y - x)}%)` }}
+              />
+            </span>
+            <span className={cn("text-right font-mono t-13 tnum", r.gap < 0 ? DEBIT : "text-accent")}>{signed(r.gap / 100)}</span>
+          </div>
+        );
+      })}
+      {end(b)}
+      <div className="glue-total flex h-10 items-center justify-between t-14 font-medium">
+        <span>Gap</span>
+        <span className="font-mono tnum">{signed(gap / 100)}</span>
+      </div>
+    </div>
+  );
+}
+
+const COMPARE_LABEL = `GLUE Index comparison: ${COMPARE_VERDICT} Each column between the two scores is a step on a staircase.`;
+
+/** The compare page: both players and the sentence on the left, the staircase between their scores on the right. */
+export function GlueCompareFull() {
+  const [a, b] = COMPARE_LINES;
+  const button = cn("flex h-8.5 items-center gap-2 r-8 border bg-card px-3 t-13.5 text-secondary", STRONG);
+  return (
+    <Surface w={960} brand="glue" label={COMPARE_LABEL} className="bg-ground">
+      <SiteHeader current="Compare" />
+      <div className="px-6 pb-9 pt-8">
+        <p className="font-display t-64 font-medium leading-none tracking-[-0.01em]">Compare two players</p>
+        <div className="mt-6 grid grid-cols-[minmax(0,5fr)_minmax(0,7fr)] items-start gap-6">
+          <div className="r-12 border border-line bg-card p-5">
+            <div className="grid grid-cols-2">
+              <CompareSide line={a} ahead={a.glue > b.glue} />
+              <CompareSide line={b} ahead={b.glue > a.glue} className="border-l border-line pl-5" />
+            </div>
+            <p className={cn("mt-5 text-pretty border-t pt-4 t-18 leading-[1.4]", STRONG)}>{COMPARE_VERDICT}</p>
+            <div className="mt-4 flex gap-2">
+              <span className={cn(button, "font-mono t-13")}>
+                {COMPARE.season}
+                <Icon d={CHEVRON_DOWN} className="h-4 w-4" />
+              </span>
+              <span className={button}>
+                <Icon d={SWAP} className="h-4 w-4" />
+                Swap
+              </span>
+            </div>
+            <ShareActions className="mt-2" />
+          </div>
+          <div className="r-12 border border-line bg-card px-6 pb-3 pt-5">
+            <p className="t-15 font-medium">
+              From {lastWord(a)} to {lastWord(b)}
+            </p>
+            <p className="mb-3 mt-1 t-13 text-secondary">
+              Season counts, {lastWord(a)} then {lastWord(b)}, and what each difference is worth
+            </p>
+            <Bridge a={a} b={b} row="h-12" cols="grid-cols-[calc(var(--px)*178)_minmax(0,1fr)_calc(var(--px)*56)]" />
+          </div>
+        </div>
+      </div>
+    </Surface>
+  );
+}
+
+/** The comparison as a fragment: the two scores, and the staircase from one to the other. */
+export function GlueCompare() {
+  const [a, b] = COMPARE_LINES;
+  return (
+    <Surface w={420} brand="glue" label={COMPARE_LABEL} className="bg-card">
+      <div className="px-5 pb-2 pt-5">
+        <div className="mb-4 grid grid-cols-2">
+          <CompareSide line={a} ahead={a.glue > b.glue} />
+          <CompareSide line={b} ahead={b.glue > a.glue} className="border-l border-line pl-5" />
+        </div>
+        <Bridge a={a} b={b} row="h-10" cols="grid-cols-[calc(var(--px)*166)_minmax(0,1fr)_calc(var(--px)*48)]" />
       </div>
     </Surface>
   );
@@ -1046,8 +1198,8 @@ export function GlueMethod() {
       className="bg-ground"
     >
       <div className="px-5 pb-5 pt-5">
-        <Meta className="t-11">Method, version 1.0</Meta>
-        <p className="mt-1 font-display t-40 font-medium leading-none tracking-[-0.01em]">How GLUE is calculated</p>
+        <Meta className="t-11">Method, version 1.1</Meta>
+        <p className="mt-1 font-display t-40 font-medium leading-none tracking-[-0.01em]">How GLUE works</p>
         <p className="mt-3.5 flex gap-x-5 whitespace-nowrap font-display t-34 font-medium leading-none text-secondary">
           <span>{hl("G")}ritty</span>
           <span>
@@ -1101,9 +1253,17 @@ export const SURFACES: SurfaceDef[] = [
     id: "glue-night",
     title: "Glue guys of the night",
     caption:
-      "The home page for the latest night: the top player's score written out as a ledger, with the next nine, the bottom three and the final scores. Each game is scored against every qualified player-game of the season to date, so the pool is printed under the date.",
+      "The home page for the night of December 23, 2026. The leader stands over a sentence the site writes from the numbers, then his score itemised as a ledger, with the next nine and the bottom three beside it.",
     tile: GlueNight,
     full: GlueNightFull,
+  },
+  {
+    id: "glue-compare",
+    title: "Compare two players",
+    caption:
+      "Any two player seasons, side by side. The staircase starts at one score, moves by what each column is worth and lands on the other, so the whole gap is accounted for. Every pair has its own address and preview picture.",
+    tile: GlueCompare,
+    full: GlueCompareFull,
   },
   {
     id: "glue-ledger",
@@ -1116,7 +1276,7 @@ export const SURFACES: SurfaceDef[] = [
     id: "glue-season",
     title: "Season leaderboard",
     caption:
-      "Every player with at least 1,000 minutes in a season, ranked by GLUE, with all fourteen counts beside the score. The strip in each row is the sum of what hurt and what helped, on one scale for the whole board.",
+      "Every player with at least 1,000 minutes in a season, ranked by GLUE, with all fourteen counts beside the score. On the site any row opens to that player's ledger in place. The strip in each row is the sum of what hurt and what helped, on one scale for the whole board.",
     tile: GlueSeason,
     full: GlueSeasonFull,
   },
@@ -1124,7 +1284,7 @@ export const SURFACES: SurfaceDef[] = [
     id: "glue-value",
     title: "Best value",
     caption:
-      "The value view of the current season: players with a positive score and a listed contract, ranked by GLUE per $1M of this season's salary. Salaries and average annual value come from Basketball Reference's contracts table, pulled by the nightly job.",
+      "The value view of the current season: players with a positive score and a listed contract, ranked by GLUE per $1M of this season's salary. Salaries and average annual value come from Basketball Reference's contracts table, refreshed by the nightly job.",
     tile: GlueValue,
     full: GlueValueFull,
   },
@@ -1132,7 +1292,7 @@ export const SURFACES: SurfaceDef[] = [
     id: "glue-player",
     title: "Player page",
     caption:
-      "One page per player: career GLUE as the sum of his completed seasons, and a bar for each qualified season, with the one in progress hatched.",
+      "One page per player: his score with the reason in a sentence, where it ranks among everyone who qualified, a bar for each season with the one in progress hatched, and his last ten nights.",
     tile: GluePlayer,
   },
   {

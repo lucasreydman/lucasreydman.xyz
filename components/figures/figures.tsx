@@ -813,16 +813,31 @@ function TpdlLottery() {
   );
 }
 
-/* Fandex: src/lib/engine.ts, leagueSd. RMS distance of franchise win rates from .500 over the seasons from 2005, from its data file of 2026-11-17 at 646fd67, folded clubs included. The write-up compares the NFL and MLB, so those two take the accent. */
+/* GLUE Index: scripts/lib/evidence.ts, as /method printed it on 2026-12-25. */
+function GlueNights() {
+  return (
+    <Columns
+      cols={[
+        { label: "1 night", value: 0.23 },
+        { label: "10 nights", value: 0.74 },
+        { label: "20 nights", value: 0.86, hot: true },
+      ]}
+      max={1}
+      fmt={(v) => v.toFixed(2)}
+    />
+  );
+}
+
+/* Fandex: src/lib/engine.ts, leagueSd. RMS distance of franchise win rates from .500 over the finished seasons from 2005, from its data file of 2026-12-25 at 5fa3929. The write-up compares the NFL and MLB, so those two take the accent. */
 function FdxSpread() {
   const leagues: [string, number][] = [
     ["PWHL", 0.1048],
-    ["WNBA", 0.1012],
+    ["WNBA", 0.0847],
     ["NFL", 0.0812],
     ["CFL", 0.08],
-    ["NWSL", 0.079],
+    ["NWSL", 0.0682],
     ["NBA", 0.0598],
-    ["MLS", 0.0422],
+    ["MLS", 0.0397],
     ["NHL", 0.0348],
     ["MLB", 0.0326],
   ];
@@ -835,7 +850,7 @@ function FdxSpread() {
   );
 }
 
-/* Fandex: src/lib/engine.ts:10-13, 97. score = blend × n / (n + 4). */
+/* Fandex: src/lib/engine.ts, PRIOR_SEASONS and scorer. score = blend × n / (n + 4). */
 function FdxPrior() {
   const pts = range(1, 60).map((n) => [n, n / (n + 4)] as [number, number]);
   return (
@@ -849,7 +864,7 @@ function FdxPrior() {
   );
 }
 
-/* Fandex: src/lib/engine.ts:53, with the two half-lives the Scoring panel offers (components/Tune.tsx). */
+/* Fandex: src/lib/engine.ts, weightOf in counted, with the two half-lives the Scoring panel offers (components/Tune.tsx). */
 function FdxRecency() {
   const ago = range(0, 40);
   const mk = (name: string, halfLife: number, color: string): Series => ({
@@ -995,7 +1010,7 @@ function PgmFaab() {
   );
 }
 
-/* Lineup Lab: src/lib/blend.ts:248-249. */
+/* Lineup Lab: the prop weights in src/lib/blend.ts. */
 function LlBlend() {
   const rows = [
     { label: "Two or more books", parts: [85, 7.5, 7.5] },
@@ -1042,23 +1057,14 @@ function LlBlend() {
   );
 }
 
-/* Lineup Lab: src/lib/blend.ts:142. */
+/* Lineup Lab: shared/whoPlays.ts, the odds for a Questionable player. The id predates it: this was the defense-by-position chart. */
 function LlDvp() {
   const rows: [string, number][] = [
-    ["Tight ends", 0.25],
-    ["Quarterbacks", 0.24],
-    ["Running backs", 0.2],
-    ["Kickers", 0.12],
-    ["Wide receivers", -0.09],
+    ["Full practice", 98],
+    ["Limited", 80],
+    ["Did not practice", 11],
   ];
-  return (
-    <Bars
-      rows={rows.map(([label, value]) => ({ label, value, hot: value < 0, display: value.toFixed(2).replace(/^(-?)0/, "$1").replace("-", "−") }))}
-      min={-0.1}
-      max={0.3}
-      fmt={String}
-    />
-  );
+  return <Bars rows={rows.map(([label, value]) => ({ label, value, hot: value < 50, display: `${value}%` }))} min={0} max={100} fmt={(v) => `${v}%`} />;
 }
 
 /* Playcaller: src/engine/value.ts:27. */
@@ -1278,6 +1284,50 @@ function BbTrend() {
   );
 }
 
+/* HoopIQ: public/js/app.js, drawDifficulty(). A bell around a target set by skill. */
+function HqDraw() {
+  const chance = (skill: number) => {
+    const target = 1 + skill / 50;
+    const w = [1, 2, 3].map((d) => Math.exp(-((d - target) ** 2) / 0.45));
+    const sum = w[0] + w[1] + w[2];
+    return w.map((v) => v / sum);
+  };
+  const at = (i: number) => range(0, 100, 2).map((s): [number, number] => [s, chance(s)[i]]);
+  return (
+    <LineChart
+      series={[
+        { name: "Easy", color: INK_3, points: at(0) },
+        { name: "Medium", color: INK_2, dash: true, points: at(1) },
+        { name: "Hard", color: ACCENT, points: at(2) },
+      ]}
+      x={{ min: 0, max: 100, ticks: [0, 20, 40, 60, 80, 100], fmt: String, label: "Skill rating" }}
+      y={{ min: 0, max: 1, ticks: [0, 0.25, 0.5, 0.75, 1], fmt: pct0, label: "Chance of being drawn" }}
+      refs={[{ x: 30, label: "start" }]}
+      hoverX={(v) => `Skill ${v}`}
+      hoverY={pct0}
+    />
+  );
+}
+
+/* HoopIQ: public/js/app.js, SPEED and speedBonus(). */
+function HqSpeed() {
+  const line = (full: number, gone: number) =>
+    range(0, 40).map((t): [number, number] => [t, 50 * Math.min(1, Math.max(0, (gone - t) / (gone - full)))]);
+  return (
+    <LineChart
+      series={[
+        { name: "Pick a side", color: ACCENT, points: line(3, 12) },
+        { name: "Type a name", color: INK_2, dash: true, points: line(5, 20) },
+        { name: "Order a career", color: INK_3, points: line(10, 40) },
+      ]}
+      x={{ min: 0, max: 40, ticks: [0, 10, 20, 30], fmt: (v) => `${v}s`, label: "Seconds taken" }}
+      y={{ min: 0, max: 50, ticks: [0, 10, 20, 30, 40, 50], fmt: String, label: "Bonus XP" }}
+      hoverX={(v) => `${v} seconds`}
+      hoverY={(v) => `+${Math.round(v)}`}
+    />
+  );
+}
+
 /* Blakey: lib/compute.ts:79-110, Appendix A bands. */
 function BbPriority() {
   const rows = [
@@ -1345,6 +1395,7 @@ const FIGURES: Record<FigureId, () => ReactNode> = {
   "tpdl-weight": TpdlWeight,
   "tpdl-t": TpdlT,
   "tpdl-lottery": TpdlLottery,
+  "glue-nights": GlueNights,
   "fdx-spread": FdxSpread,
   "fdx-prior": FdxPrior,
   "fdx-recency": FdxRecency,
@@ -1352,10 +1403,12 @@ const FIGURES: Record<FigureId, () => ReactNode> = {
   "pgm-flow": PgmFlow,
   "pgm-faab": PgmFaab,
   "ll-blend": LlBlend,
-  "ll-dvp": LlDvp,
+  "ll-practice": LlDvp,
   "pc-weeks": PcWeeks,
   "pc-bid": PcBid,
   "pc-agree": PcAgree,
+  "hq-draw": HqDraw,
+  "hq-speed": HqSpeed,
   "bb-trend": BbTrend,
   "bb-priority": BbPriority,
 };

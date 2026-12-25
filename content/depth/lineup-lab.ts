@@ -2,29 +2,30 @@ import type { ProjectDepth } from "../types";
 
 /*
   Written from the fantasy-lineup-lab repo: src/components (every panel),
-  src/lib (lineup, trade, waivers, blend, flags, season, sleeper, touchDrag),
-  api/ and shared/ (the market and defense feeds), vite.config.ts and the tests.
+  src/lib (moves, plan, lineup, trade, waivers, blend, power, liveMatchup,
+  history, dynasty, availability, demo, themes), api/ and shared/, the README,
+  vite.config.ts and the tests. Read again 2026-12-25.
   Every number here is a constant or a count in that code.
 */
 export const depth: ProjectDepth = {
   features: [
     {
       title: "Opening a league",
-      summary: "There is no account to make. A Sleeper username or a league ID is enough.",
+      summary: "There is no account to make. A Sleeper username or a league link is enough, and there is no password.",
       items: [
         {
           name: "Find leagues by username",
           detail:
-            "Type a Sleeper username and the app lists that account's NFL leagues for the season, each with its team count, scoring format and a Superflex note. The username is remembered, so the list loads by itself on the next visit.",
+            "Type a Sleeper username and the app lists that account's leagues. Under each one is the first move your team should make there, the number of moves, the points at stake and the first lock, and leagues with something to do come first.",
         },
         {
-          name: "Open by league ID",
-          detail: "Any league can be opened by pasting its ID, which is how you look at a league you are not in.",
+          name: "Open by league link",
+          detail: "Paste a Sleeper league page's address or the bare league ID to open a league you are not in. The app asks which team is yours and remembers the answer on that device.",
         },
         {
           name: "Demo league",
           detail:
-            "A 10-team PPR league built on the spot from one Sleeper projections call: a 14-round snake draft by current ADP, at most two quarterbacks and two tight ends per team, then a kicker and a defense each. It lets someone try the tool without a Sleeper account.",
+            "Ten invented teams draft real players by ADP, all worked out on the device. It comes with three trades to grade, a starter left on your bench and a healthy player in your IR slot. Out of season it replays Week 10 of the last finished season.",
         },
         {
           name: "Your team picked for you",
@@ -34,12 +35,79 @@ export const depth: ProjectDepth = {
         {
           name: "League header",
           detail:
-            "The header shows the league name, team count, the current week and a scoring label read from the league's settings: PPR, Half PPR, Standard or a custom reception value, plus any tight end premium.",
+            "The header shows the league name, team count, the current week and a scoring label read from the league's settings. Tapping it switches leagues and stays on the same tab. Leagues can be pinned and put in your own order.",
         },
         {
           name: "Plain errors",
           detail:
-            "An unknown username, an account with no leagues this season and a league with fewer than two rosters each get their own message. A league ID that Sleeper does not recognise shows the failed request's status code and returns to the start screen.",
+            "A failed load says what to do about it. A mistyped username, an email address typed as one, a league Sleeper does not have and a lost connection each get their own sentence.",
+        },
+      ],
+    },
+    {
+      title: "This week",
+      summary: "The app opens on your team, with one list of what to do and when to do it by.",
+      items: [
+        {
+          name: "Do this, in order",
+          detail:
+            "Roster moves that have to come first, then who to start over whom with the soonest kickoff on top, then the best pickup. Each line has the points it adds and its deadline, and following them all ends on the best lineup the roster can field.",
+        },
+        {
+          name: "Wait for news",
+          detail:
+            "A doubtful starter with a backup who plays later gets one line: start him, and the name to use if he is ruled out. It says when to check, and its points are kept out of the total because they depend on you checking.",
+        },
+        {
+          name: "Toss-ups",
+          detail:
+            "A swap worth under a point is marked a toss-up, and for kickers the bar is three points. In 2026 the higher projection between two kickers that close won only 51% to 54% of the time.",
+        },
+        {
+          name: "Where you stand",
+          detail:
+            "Tiles show the week's projection, the rest of the season a week with your place in the league, and your chance to win drawn as field position, both as set and with both lineups at their best.",
+        },
+        {
+          name: "Where you're strong",
+          detail:
+            "A bar for each position compares the points your starters there project for with the league average.",
+        },
+        {
+          name: "Waiver targets",
+          detail:
+            "Free agents who would add points to your lineup, with the weeks they would start, who they would replace and who makes way. In the playoffs each later week counts at the chance your team is still playing in it.",
+        },
+      ],
+    },
+    {
+      title: "Live matchup",
+      summary: "The week's game while it is being played.",
+      items: [
+        {
+          name: "Scores and pace",
+          detail:
+            "Both lineups as set in Sleeper, with each starter's points, his game clock and a projected finish. Scores and clocks refresh every 30 seconds while a game is on, and stop while the tab is hidden.",
+        },
+        {
+          name: "Win chance",
+          detail:
+            "It comes from how far the projections still in play usually miss, so it firms up as games end. In a backtest of 2,503 matchups from 31 leagues, teams given 75% won 71% to 77% of the time.",
+        },
+        {
+          name: "Hurt during the game",
+          detail:
+            "News on the starters is read every two minutes. A player ruled out loses the rest of his projection, and one listed as questionable to return keeps half of it.",
+        },
+        {
+          name: "Playoffs",
+          detail:
+            "Once they start the app reads Sleeper's own bracket: byes, consolation games, two-week rounds and who is out.",
+        },
+        {
+          name: "Leagues without matchups",
+          detail:
+            "In a chopped league, where the lowest score each week is out, the tab lists the teams still in with each one's chance of being lowest.",
         },
       ],
     },
@@ -80,7 +148,7 @@ export const depth: ProjectDepth = {
         {
           name: "The trade lives in the link",
           detail:
-            "League, both teams, the players each way, the week range and the projection source are written to the URL as you work, so copying the address shares the trade, though not any drops or pickups you chose by hand. If a shared link is stale and a player is no longer on the team sending him, he is removed instead of landing on a roster twice.",
+            "League, tab, both teams, the players each way and the week range are written to the URL as you work, so copying the address shares the trade, though not any drops or pickups you chose by hand. Someone you send it to who is in the trade sees it from their own side.",
         },
       ],
     },
@@ -101,7 +169,7 @@ export const depth: ProjectDepth = {
         {
           name: "Verdict",
           detail:
-            "One line reads the two differences: win-win, helps you and hurts them, helps them more than you, hurts both lineups, or roughly neutral. A change smaller than 0.05 points counts as no change.",
+            "One line reads the two differences: win-win, helps you and hurts them, helps them with no change for you, hurts both lineups, or roughly neutral.",
         },
         {
           name: "Change by week",
@@ -122,7 +190,7 @@ export const depth: ProjectDepth = {
         {
           name: "Best legal lineup",
           detail:
-            "Each team's starters are the highest scoring legal lineup for that week, including leagues with overlapping flex slots (W/R, W/T, Superflex) and IDP slots. A player projected for zero still starts ahead of an empty slot.",
+            "Each team's starters are the highest scoring legal lineup for that week, including leagues with overlapping flex slots (W/R, W/T, Superflex) and IDP slots. A player whose game has kicked off stays where his manager had him.",
         },
         {
           name: "What changed",
@@ -178,7 +246,7 @@ export const depth: ProjectDepth = {
         {
           name: "Players coming back from IR",
           detail:
-            "An injured player is activated the first week he is projected to score, and if the roster is full the cheapest player from that week on is cut for him. A healthy player sitting on IR comes off it now, because Sleeper blocks moves until he does.",
+            "An injured player comes back once he may play and is worth it. With a full roster that takes a cut, so he returns only when what he adds at his odds of playing beats what the cheapest cut costs. A healthy player sitting on IR comes off it now, because Sleeper blocks adds until he does.",
         },
         {
           name: "Every automatic move can be reversed",
@@ -198,13 +266,75 @@ export const depth: ProjectDepth = {
       ],
     },
     {
+      title: "Rankings and title odds",
+      summary: "Every team and every player, sized to the league you are in.",
+      items: [
+        {
+          name: "Power rankings",
+          detail:
+            "Ten thousand simulated seasons give each team its points a week, playoff and title odds, a projected record and a tier from Favorite to Longshot. A row opens on the team's best players and its expected score by week.",
+        },
+        {
+          name: "Standings and bracket",
+          detail:
+            "The projected final standings with the chance of every finishing place, and the bracket they would produce.",
+        },
+        {
+          name: "Player rankings",
+          detail:
+            "Players are ranked on points over replacement for the rest of the season, per game or this week, with grades like WR1 and RB2 set by league size and tiers cut at the natural breaks in value.",
+        },
+        {
+          name: "Edges that hold up",
+          detail:
+            "A projected edge is cut by the share of such edges that has shown up in results. For later weeks a running back keeps 70% of his, a kicker 23% and a defense 14%.",
+        },
+        {
+          name: "Long-term view",
+          detail:
+            "Dynasty leagues get a second ranking of teams and players on market value, next to the one for this season.",
+        },
+      ],
+    },
+    {
+      title: "Trade history and dynasty",
+      summary: "Every completed trade in the league, graded on the day and as it stands.",
+      items: [
+        {
+          name: "Two grades",
+          detail:
+            "The first is what each player projected for when the deal was made. The second is what he has scored since plus what he projects for now. Both count points over replacement, so a two-for-one is not won by getting more bodies.",
+        },
+        {
+          name: "What kind of deal it was",
+          detail:
+            "Each trade gets one label, such as Fleece, Turned around or Evened out, and a sentence that says who did what to whom. A chart follows the value week by week.",
+        },
+        {
+          name: "Luck and judgment",
+          detail:
+            "Games a player misses after the deal are counted as luck, apart from how well he has played. A table of managers splits their results the same way and grades each one's trading.",
+        },
+        {
+          name: "Dynasty grades with picks",
+          detail:
+            "Dynasty trades are graded on DynastyProcess's open market values. A pick is priced by its exact spot once the order is known, as early, middle or late for next year, and by round further out. A pick that has been used counts as the player it became.",
+        },
+        {
+          name: "Every season",
+          detail:
+            "The history follows a league back to its first season.",
+        },
+      ],
+    },
+    {
       title: "Lineup Lab projections",
-      summary: "A switch between Sleeper's projections and the app's own, which start from the betting market.",
+      summary: "The app's own numbers, which start from the betting market. Sleeper's are one switch away in Settings.",
       items: [
         {
           name: "Sleeper or Lineup Lab",
           detail:
-            "One toggle changes the projection source for every number on the screen. The choice is remembered and travels in a shared link.",
+            "Lineup Lab projections are the default. One switch in Settings changes the source for every number in the app, and the choice is remembered.",
         },
         {
           name: "Sportsbooks lead",
@@ -217,9 +347,9 @@ export const depth: ProjectDepth = {
             "Books price only some stats for some players. Every other stat ESPN also projects is the average of Sleeper's and ESPN's projections. Defenses stay on Sleeper's numbers, because the ESPN feed carries no defensive stats.",
         },
         {
-          name: "Game script, matchup and health",
+          name: "Game script and health",
           detail:
-            "Team implied totals and the spread adjust the stats the books did not price, the opposing defense's record against the position adjusts them by at most 10%, and practice reports discount Questionable players (did not practice 0.6, limited 0.85). Out and IR players go to zero.",
+            "Team implied totals and the spread adjust the stats the books did not price. A Questionable player counts at his chance of playing from the latest practice report: 98% after a full practice, 80% limited, 11% if he missed the week's last one, with separate rates for quarterbacks and concussions. Doubtful is 2%, and Out and IR players go to zero.",
         },
         {
           name: "See how a number was built",
@@ -229,12 +359,12 @@ export const depth: ProjectDepth = {
         {
           name: "Later weeks",
           detail:
-            "Books only price the current week, so later weeks use Sleeper's projection with the matchup adjustment. Every projection, from either source, is scored with the league's own scoring settings.",
+            "Books only price the current week, so later weeks use Sleeper's projection. A player who is hurt now counts in each of them at his measured odds of being back. Every projection, from either source, is scored with the league's own settings.",
         },
         {
-          name: "Explainer on first use",
+          name: "Explained in the app",
           detail:
-            "The first switch to Lineup Lab projections opens a five-step explanation with live counts of the player props, game lines and ESPN projections loaded for the week. It can be dismissed for the session or for good, and a question mark button brings it back.",
+            "Settings opens a five-step explanation of the projections. A longer guide covers every page and term, and a tour of the main parts runs the first time a league is opened.",
         },
         {
           name: "When the market feed is down",
@@ -284,9 +414,14 @@ export const depth: ProjectDepth = {
             "Lineup Lab installs from the browser on iPhone, Android and desktop with its own icon and a full-screen window. Get the app shows the steps for the device it detects, with tabs for the other two, and uses the browser's install prompt where one exists.",
         },
         {
+          name: "Color schemes",
+          detail:
+            "Ten of them. Night Game is the brand, and most of the others are palettes from code editors, such as Dracula, Nord and Tokyo Night. Each is tuned so every text color reads on every panel.",
+        },
+        {
           name: "Offline fallback",
           detail:
-            "The app shell is cached, and league data, projections and the market feed fall back to the last copy fetched, kept for up to a day, when the network is slow or gone.",
+            "The app shell is cached, and league data, projections and the market feed fall back to the last copy fetched when the network is slow or gone.",
         },
         {
           name: "Phone layout",
@@ -339,14 +474,34 @@ export const depth: ProjectDepth = {
         "The wire is only scanned once a roster has room. One bulk projections call shortlists the best 8 unrostered, healthy players at each position the league can start, and only those get per-player projections for the full season.",
     },
     {
-      name: "Turning a prop line into an expected stat",
+      name: "A list where every step is legal",
       detail:
-        "A prop is a line with a price on each side, so I remove the vig to get the probability of the over, convert it to a shift in the mean with the inverse normal CDF and a per-market standard deviation, and cap the shift at 15% of the line. Anytime-touchdown prices become expected touchdowns through a Poisson model, and a priced stat pulls its related volume stats along within a 0.8 to 1.25 band.",
+        "The moves depend on each other: a pickup may need a cut, a cut may need a player off IR, and either can lock before the other. The list is built so each step can be made once the ones above it are done, and a pickup's points are measured against the best lineup without him so nothing is counted twice.",
     },
     {
-      name: "Defense against position, regressed",
+      name: "Simulating seasons off the main thread",
       detail:
-        "Points allowed to a position come from Sleeper's weekly actuals and are noisy, so last season's ratio is regressed by a year-over-year correlation held as a constant in the code: 0.24 for quarterbacks, 0.20 for running backs, 0.25 for tight ends, and nothing for wide receivers, whose constant is negative. The prior counts as 14 games of evidence against this season's sample (10 for receivers) and the result is capped at 10% either way.",
+        "A web worker plays the season out 10,000 times and stops after 8 seconds on a slow device, with at least 1,000 done, and the page says how many it ran. Scores are drawn from a gamma distribution, which cannot go negative and has the long right tail that fantasy scores have.",
+    },
+    {
+      name: "Injury odds from the record",
+      detail:
+        "The chance that a hurt player is back in a later week was measured on nflverse injury reports and snap counts from 2019 to 2026. It depends on how many games he has missed, his position and the injury: a concussion comes back sooner than average and an ankle later.",
+    },
+    {
+      name: "Replaying past weeks",
+      detail:
+        "Projections are checked by rebuilding past weeks and scoring them. Over 8,703 player-weeks from 2024 and 2025 the blend missed by 0.032 points less than Sleeper's, with a 95% interval of 0.009 to 0.054. When the two disagreed about whom to start, the blend was right 53% of the time.",
+    },
+    {
+      name: "Turning a prop line into an expected stat",
+      detail:
+        "A prop is a line with a price on each side, so I remove the vig to get the probability of the over and turn it into a median with the inverse normal CDF and a per-market standard deviation, capped at 15% of the line. Yardage is skewed, so the median is then raised to a mean: 6% for rushing, 9% for receiving. Touchdown prices become expected touchdowns through a Poisson model.",
+    },
+    {
+      name: "Switching off what did not help",
+      detail:
+        "An earlier version moved projections for the opposing defense, by up to 10%. Replaying the 2024 to 2026 seasons showed it never made them better, so its cap is now zero. The code stays in place in case more seasons change the answer.",
     },
     {
       name: "Game script from the lines",
@@ -356,7 +511,7 @@ export const depth: ProjectDepth = {
     {
       name: "One market endpoint, four sources",
       detail:
-        "A Vercel function fetches Pinnacle's lines and props, Underdog's props, ESPN's scoreboard lines and ESPN's fantasy projections in parallel and reports each source's state, so one failing never blanks the others. Quotes for the same player and market are merged to a median line, ESPN fills any game Pinnacle lacks, and Underdog has a second URL to fall back to when the first is gated.",
+        "A Vercel function fetches Pinnacle's lines and props, Underdog's props, ESPN's scoreboard lines and ESPN's fantasy projections in parallel and reports each source's state, so one failing never blanks the others. Quotes for the same player and market are merged, and ESPN fills any game Pinnacle lacks.",
     },
     {
       name: "Which week is being priced",
@@ -371,17 +526,17 @@ export const depth: ProjectDepth = {
     {
       name: "Caching and rate limits",
       detail:
-        "The functions keep an in-memory cache that shares in-flight requests and serves the last good value when an upstream fails, behind CDN caching of 5 minutes for the market and an hour for defense tables. In the browser Sleeper's full player database is trimmed and kept for a day, and per-player projections run 6 at a time with up to 3 retries on exponential backoff and are never cached on failure, because that would score a healthy player at zero for the session.",
+        "The functions share requests in flight and serve the last good value when a source fails. In the browser Sleeper's full player database is trimmed and kept for a day. Per-player projections retry with backoff and are never cached on failure, because that would score a healthy player at zero for the session.",
     },
     {
       name: "No backend to run",
       detail:
-        "There is no database and no login: league data comes straight from Sleeper's public API in the browser, the trade is stored in the URL, preferences are in local storage and the only server code is two functions that need no API key of mine. The app is a static Vite build with a service worker that serves network-first with an 8 second timeout for data and cache-first for images.",
+        "There is no database and no password: league data comes straight from Sleeper's public API in the browser, the trade is stored in the URL, preferences are in local storage, and the server code is six functions for the market, injuries, live scores, players, dynasty values and defense tables. The app is a static Vite build with a service worker.",
     },
     {
       name: "Tests on the logic that decides things",
       detail:
-        "37 Vitest cases cover the lineup solver against a greedy fill, two-for-one and one-for-two trades, rest-of-season cut decisions, IR stashes and returns, declined pickups, playoff weeks from settings, prop anchoring, health discounts, pickup caps and the flag and news rules. The build type-checks the app and the functions separately, and a small Vite plugin serves the functions in development so one command runs everything.",
+        "More than 400 Vitest cases cover the lineup solver, trades and roster moves, the order of the moves list, live scoring and locks, injury odds, the season simulation, trade grades, the server feeds and the contrast of all ten color schemes. A small Vite plugin serves the functions in development so one command runs everything.",
     },
   ],
 };

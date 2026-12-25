@@ -1,6 +1,7 @@
 import type { Brand } from "@/content/types";
 import { SURFACES as blakey } from "./blakey";
 import { SURFACES as hitlist } from "./hitlist";
+import { SURFACES as hoopiq } from "./hoopiq";
 import { SURFACES as fandex } from "./fandex";
 import { SURFACES as fbi } from "./fbi";
 import { SURFACES as glue } from "./glue";
@@ -22,6 +23,7 @@ export const SURFACES: Record<Brand, SurfaceDef[]> = {
   "lineup-lab": lineupLab,
   sharprfi,
   hitlist,
+  hoopiq,
   blakey,
 };
 

@@ -22,13 +22,16 @@ import type { Study } from "./types";
  * - Fandex (added 2026-11-16): lucasreydman/fandex, `src/lib/engine.ts`,
  *   `engine.test.ts`, `history.test.ts`, `components/Tune.tsx`, read again at
  *   ca5bdff after the five extra leagues and the franchise history went in,
- *   and at 646fd67 after folded clubs were kept as inactive franchises.
- *   The league spreads are what the engine returns for its data file of
- *   2026-11-17.
+ *   at 646fd67 after folded clubs were kept as inactive franchises, and at
+ *   5fa3929 (2026-12-25) after the fan's number became the share of fans who
+ *   had it worse. The league spreads and the example fan are what the engine
+ *   returns for its data file of 2026-12-25.
  * - PhantomGM: fbi-basketball `lib/phantomgm/` and `lib/daily/`. Built by the
  *   FBI Basketball team, Lucas included. Credit it to the team and name no
  *   individual (Lucas, 2026-11-11). Admin-only, not live.
- * - Lineup Lab: lucasreydman/fantasy-lineup-lab, `src/lib/blend.ts`.
+ * - Lineup Lab: lucasreydman/fantasy-lineup-lab, read again 2026-12-25:
+ *   `src/lib/blend.ts`, `moves.ts`, `power.ts`, `liveMatchup.ts`, `dynasty.ts`
+ *   and `shared/whoPlays.ts`. Replay and backtest figures are the README's.
  * - Playcaller: lucasreydman/playcaller, `src/engine/`. "26 leagues" is what its
  *   own Moves screen read on 2026-11-10.
  */
@@ -151,7 +154,7 @@ export const lab: Study[] = [
     meta: ["NBA", "Dynasty league platform", "2026"],
     deck: "A whole fantasy platform for one ten-team dynasty league, with its own projections and odds.",
     intro: [
-      "TPDL, The People's Dynasty League, is a ten-team dynasty points league that runs on an app I built instead of a host site. It has live scoring, daily lineups, trades with pick protections and swap rights, a rookie lottery and live draft room, league chat and a commissioner's office. It is private to the league, installs as an app, and runs on free public data, most of it from ESPN.",
+      "TPDL, The People's Dynasty League, is a ten-team dynasty points league that runs on an app I built instead of a host site. It has live scoring, daily lineups, standings that rate how well each roster is used, trades with pick protections and swap rights, a rookie lottery with a live draft room and mock drafts, career comparisons, league chat and a commissioner's office. It is private to the league, installs as an app, and runs on free public data, most of it from ESPN.",
       "Every projection in it starts from one house number. Rankings scale it for the time a player is expected to miss, and auto-set lineups and the matchup odds move it for the teammates missing that day.",
     ],
     steps: [
@@ -168,7 +171,7 @@ export const lab: Study[] = [
       },
       {
         title: "Price the week",
-        body: "The matchup screen gives each side a live win chance from the points already scored plus the spread of what is left. That spread stacks three kinds of uncertainty: per-game noise of half a player's projection, the chance he sits a game (7% on any night, more with an injury tag), and a 15% error in the projections themselves, shared across the team.",
+        body: "The matchup screen gives each side a live win chance from the points already scored plus the spread of what is left. That spread stacks three kinds of uncertainty: per-game noise of half a player's projection, the chance he sits a game (7% on any night, more with an injury tag), and a 15% error in the projections themselves, shared across the team. For a player whose game is on, what is left comes from the score, his minutes, his fouls and the night he is having.",
         math: [
           "σ² = Σ (0.5 · proj)² · left + Σ exp² · q(1 − q) + (0.15 · remaining)²",
           "P(win) = T₅(lead / σ)",
@@ -204,8 +207,8 @@ export const lab: Study[] = [
     meta: ["Nine leagues", "Franchise index", "2026"],
     deck: "How good have your teams been since the year you were born?",
     intro: [
-      "Pick the year you were born and one team in each of the NFL, NBA, MLB and NHL. Fandex scores every season those teams have played since on one scale, ranks every franchise and every city over the same years, and gives you a number from 0 to 100 for how lucky a fan you have been. MLS, the WNBA, NWSL, the PWHL and the CFL sit alongside the big four, which makes 221 franchises in all, counting 19 that no longer play. It works the same way for all time, back to 1903, or for any span of years.",
-      "It started as a spreadsheet of win rates in the four big leagues since 2005. The engine reproduces that sheet's numbers and a test keeps it that way. There is no database and no API key: the page is static and all the scoring runs in the browser, so every control answers at once and any view can be shared as a link.",
+      "Pick the year you were born and one team in each of the NFL, NBA, MLB and NHL. Fandex scores every season those teams have played since on one scale and tells you what share of fans had it worse. It ranks every franchise and every city over the same years. MLS, the WNBA, NWSL, the PWHL and the CFL sit alongside the big four, which makes 210 franchises in all, counting four that no longer play. It works the same way for all time, back to 1903, or for any span of years.",
+      "It started as a spreadsheet of win rates in the four big leagues since 2005. The engine reproduces that sheet's numbers and a test keeps it that way. There is no database and no API key. All the scoring on the page runs in the browser, so every control answers at once. A shared result gets its own page and picture, worked out on the server by the same engine, and a friend can put their number next to it.",
     ],
     steps: [
       {
@@ -238,22 +241,35 @@ export const lab: Study[] = [
       },
       {
         title: "Blend, then shrink short histories",
-        body: "The three parts are blended 50, 30 and 20, and the weights can be changed in the Scoring panel. A short history is weaker evidence than a long one, so the blend is pulled toward average by n over n plus 4: nine seasons keep 69% of their score and thirty keep 88%. The best franchise in the span is then set to 100 and the worst to 0.",
+        body: "The three parts are blended 50, 30 and 20, and the weights can be changed in the Scoring panel. A short history is weaker evidence than a long one, so the blend is pulled toward average by n over n plus 4: nine seasons keep 69% of their score and thirty keep 88%. For the rankings, the best franchise in the span is then set to 100 and the worst to 0. That does not put an average team at 50: since 2005 it sits at 42.",
         math: [
           "blend = 0.5 × record + 0.3 × typical + 0.2 × titles",
           "score = blend × n / (n + 4)",
-          "index = 100 × (score − worst) / (best − worst)",
+          "team score = 100 × (score − worst) / (best − worst)",
         ],
         figure: "fdx-prior",
         caption: "Share of its blended score a franchise keeps, by seasons played in the span.",
       },
       {
-        title: "Score a fan and a city",
-        body: "A fan's number is the average of their teams' scores, placed on the same 0 to 100 line as the franchises. A city is scored on the seasons actually played there: each franchise's stay is scored the same way as a whole franchise, and the city's number is the average of its stays weighted by their length. So Seattle keeps the Sonics' years, and a two-year stopover does not count like a sixty-year one. The scorecard says how many cities had it worse and which city's history the fan has lived. The birth-year curve reruns the whole ranking for every starting year from 1903 and plots the same teams' number for each.",
+        title: "Compare a fan with every other fan",
+        body: "A fan's number is the share of fans who had it worse. The engine adds up the scores of the fan's teams, then compares the total with every other way to follow one current team in each of the same leagues over the same years, each as likely as the next. A tie counts as half, and the number is held between 1 and 99. Someone born in 2005 who follows Denver's teams in the NFL, NBA, MLB, NHL and MLS is one of 27,648,000 possible fans and is luckier than 48% of them. None of it is sampled: scores are rounded to steps of 0.005, and the engine counts how many ways there are to reach each total, one half of the leagues against the other.",
+        math: [
+          "mine = Σ score(my team)   over the leagues followed",
+          "luck = (fans with a lower total + ties / 2) / all possible fans",
+        ],
+      },
+      {
+        title: "Score a city and another birthday",
+        body: "A city is scored on the seasons actually played there: each franchise's stay is scored the same way as a whole franchise, and the city's number is the average of its stays weighted by their length. So Seattle keeps the Sonics' years, and a two-year stopover does not count like a sixty-year one. The scorecard uses a second measure for cities: what a fan of each city's own teams would get in the same leagues, so those marks sit on the same line as the fan's number. The birth-year chart gives the same teams' number for every birth year. It is worked out in one pass from the newest season back, adding a season at a time, and a year is only called the luckiest or unluckiest when most teams have ten finished seasons behind it.",
       },
       {
         title: "Follow the record books",
-        body: "A relocated or renamed franchise keeps its seasons, and lineage follows each league's official record. The 1988 to 2002 Hornets belong to today's Hornets and the Pelicans begin in 2002. The Coyotes stay their own inactive franchise while Utah starts new in 2024. The wartime merged teams count for both clubs, and the AFL's 1960 to 1965 title games count as championships. Clubs that folded in the modern era, such as the Houston Comets and Chivas USA, stay as inactive franchises that can still be picked and ranked, and their cities keep those seasons. A test pins the first season, every season since and the known gaps for all 126 franchises of the big four.",
+        body: "A relocated or renamed franchise keeps its seasons, and lineage follows each league's official record. The 1988 to 2002 Hornets belong to today's Hornets and the Pelicans begin in 2002. The Coyotes stay their own inactive franchise while Utah starts new in 2024. The wartime merged teams count for both clubs, and the AFL's 1960 to 1965 title games count as championships. Four clubs that no longer play, the Coyotes, the Houston Comets, the Sacramento Monarchs and FC Kansas City, stay as inactive franchises that can still be picked and ranked, and their cities keep those seasons. A test pins the first season, every season since and the known gaps for all 125 franchises of the big four.",
+      },
+      {
+        title: "Say what this season could do",
+        body: "Unfinished seasons stay out of the number. The page still shows how each picked team's record ranks among the seasons of the fan's own lifetime, once a quarter of the season is played. It also adds a title for that team and scores the fan again, so the card can say what winning it all would do. A test takes a finished season in each league, hides its champion, asks for the promise, and checks it against the number the fan ended up with.",
+        math: ["if they win = luck, with this season counted and the title given to that team"],
       },
       {
         title: "Lean recent, if asked",
@@ -285,10 +301,10 @@ export const lab: Study[] = [
     slug: "phantomgm",
     name: "PhantomGM",
     meta: ["NBA", "Fantrax lineup engine", "In development"],
-    deck: "The best lineup in every Fantrax league at once, including the leagues that cap your games.",
+    deck: "The best lineup in every fantasy basketball league at once, including the leagues that cap your games.",
     intro: [
       "PhantomGM is a manager's command deck for Fantrax basketball leagues, and we are building it at FBI Basketball as a team. It plans every lineup in every league, moves players on and off injured reserve, suggests pickups and bids, and can set lineups by itself every half hour during game hours. Adds and drops always wait for the manager.",
-      "It is in testing with FBI's admins before it opens to members.",
+      "It is in testing with FBI's admins before it opens to members. A Yahoo version is being tried on two private leagues.",
     ],
     steps: [
       {
@@ -328,36 +344,51 @@ export const lab: Study[] = [
   {
     slug: "lineup-lab",
     name: "Lineup Lab",
-    meta: ["NFL", "Trade analyzer", "2026"],
-    deck: "What does a trade do to both starting lineups, week by week?",
+    meta: ["NFL", "Lineups, waivers and trades", "2026"],
+    deck: "What to do with your fantasy team this week, in order.",
     intro: [
-      "Trade calculators compare players. Lineup Lab compares lineups. Pick a Sleeper league and a trade partner, drag players between the rosters, and both teams re-optimize for every week in the window: who moves up off the bench, who gets cut or stashed on IR to stay legal, and who gets picked up to fill the spot. The answer is the change in projected starting points, for this week or the rest of the season.",
+      "Open a Sleeper league and Lineup Lab lists the moves worth making: who to start over whom, who comes off IR, who to pick up and who to drop for him. Each line has the points it adds and the kickoff it has to beat, soonest first. The same projections run the live matchup, the power rankings and the trade lab, where both teams' lineups are worked out again for every week a trade touches.",
+      "It began as the trade lab alone. Trade calculators compare players, and I wanted to see what a deal did to the two starting lineups.",
     ],
     steps: [
       {
         title: "Lean on the market",
-        body: "Lineup Lab's own projection starts with the betting market. Where Pinnacle and Underdog price a player's stat, the de-vigged line sets it, at 85% weight with two books or 70% with one. Every stat the books don't price is Sleeper's and ESPN's projections averaged evenly, which is most stats for most players. Defenses come from Sleeper alone.",
-        math: ["mean = line + probit(P(over)) × sd × line,   within ±15% of the line"],
+        body: "The projection starts with the betting market. Where Pinnacle and Underdog price a player's stat, the line with the vig taken out sets it, at 85% weight with two books or 70% with one. The rest is Sleeper's and ESPN's projections averaged evenly, moved by the game's line: touchdowns by 60% of how far a team's implied total sits from the average, volume by 30%. Replayed over 8,703 player-weeks from 2024 and 2025, it missed by 4.86 points on average and Sleeper by 4.89. The gain is small, and nearly all of it comes from the sportsbooks. Adjusting for the opposing defense never helped in the replays, so that step is switched off.",
+        math: [
+          "median = line + probit(P(over)) × sd × line,   within ±15% of the line",
+          "r = clamp(implied total / average, 0.8, 1.25)",
+          "TDs × (1 + 0.6(r − 1))   volume × (1 + 0.3(r − 1))",
+        ],
         figure: "ll-blend",
         caption: "Where a projected stat comes from, by how many sportsbooks price it.",
       },
       {
-        title: "Tilt for the game",
-        body: "Team totals and spreads move whatever the books left unpriced. Touchdowns scale with 60% of a team's implied total against the league average and volume with 30%, and favorites of 6.5 or more run 4% more and throw 4% less.",
-        math: [
-          "r = clamp(implied total / average, 0.8, 1.25)",
-          "TDs × (1 + 0.6(r − 1))   volume × (1 + 0.3(r − 1))",
-        ],
+        title: "Weigh the odds he plays",
+        body: "A Questionable player counts at his chance of playing, read from the week's last practice report. Quarterbacks and concussions have their own rates. Weeks further out use rates measured on injury reports and snap counts from 2019 to 2026: a player ruled out for a first game plays the next one 35% of the time, adjusted for the injury, and a quarterback 21%.",
+        figure: "ll-practice",
+        caption: "Chance that a Questionable player suits up, by his last practice of the week. Quarterbacks and concussions are rated separately.",
       },
       {
-        title: "Adjust for the matchup",
-        body: "Defense versus position is measured from Sleeper's actual scoring, then regressed by how well it held from one season to the next, which was barely at all. Last season's receiver matchups didn't hold, so receivers are judged on this season's games alone, and no matchup moves a projection more than 10%. Injury tags scale what is left: doubtful to 20%, questionable after a missed practice to 60%.",
-        figure: "ll-dvp",
-        caption: "Year-over-year correlation of points allowed, by position, 2024 to 2025.",
+        title: "Put the moves in order",
+        body: "Each week's best lineup is a max-weight assignment of players to slots, solved exactly with the Hungarian algorithm so overlapping flex spots are handled. The gap between that lineup and the one you have set becomes a list. Roster moves that have to come first go first, swaps follow by deadline, and every step is legal once the ones above it are done. A swap worth under a point is marked a toss-up.",
       },
       {
-        title: "Solve both lineups",
-        body: "Each week's best lineup is a max-weight assignment of players to slots, solved exactly with the Hungarian algorithm so overlapping flex spots are handled. After a trade both rosters are made legal automatically, and before and after are played out the same way, so a player returning from IR is never credited to the trade.",
+        title: "Solve both sides of a trade",
+        body: "After a trade both rosters are made legal automatically, with cuts, IR moves and pickups judged on the rest of the season. Before and after are played out the same way, so a player returning from IR is never credited to the trade.",
+      },
+      {
+        title: "Play the season out",
+        body: "Power rankings come from 10,000 simulated seasons, run on a background thread. Each week injuries knock players out, every team starts its best available lineup, and scores land around the projection with the spread that position has really had. The record so far, the schedule and the bracket turn that into playoff and title odds. A 25% title chance is good to about half a point.",
+        math: ["sd = a + b × projection,   RB 2.8 + 0.36x   WR 3.4 + 0.35x   QB 5.5 + 0.1x"],
+      },
+      {
+        title: "Call the game live",
+        body: "During a game a player is worth the points he has plus his projection for the time left, and only the time left carries any uncertainty. The win chance firms up as games finish. Checked on 2,503 matchups from 31 leagues, teams given a 75% chance won 71% to 77% of the time at each of five points in the week.",
+        math: ["P(win) = Φ((pace − their pace) / √(Σ sd² × share left))"],
+      },
+      {
+        title: "Grade the trade twice",
+        body: "Every completed trade is graded on what each side was getting that day and on how it stands now, in points over replacement, with injuries counted as luck. Dynasty leagues are graded on market value instead, draft picks included. There a gap under 8% of the bigger haul is even and one over 30% is lopsided.",
       },
     ],
     stack: [
@@ -374,9 +405,10 @@ export const lab: Study[] = [
     slug: "playcaller",
     name: "Playcaller",
     meta: ["NFL", "Lineup and waiver autopilot", "2026"],
-    deck: "Twenty-six Sleeper leagues from one screen, with the safe moves running themselves.",
+    deck: "Twenty-six fantasy football leagues from one screen, with the safe moves running themselves.",
     intro: [
-      "Playcaller is my own app for the Sleeper leagues I play in. Each league is scored with its own settings on a blend of sportsbook props, game lines and consensus projections, and the app turns that into explained moves: lineups, IR in and out, free agent adds, waiver claims with bids, and drops. Lineups and IR moves that cost nobody run by themselves, every 15 minutes on game days. Every add, drop and claim waits for me.",
+      "Playcaller is my own app for the Sleeper leagues I play in. Each league is scored with its own settings on a blend of sportsbook props, game lines and consensus projections, and the app turns that into explained moves: lineups, IR in and out, free agent adds, waiver claims with bids, and drops. Lineups and IR moves that cost nobody run by themselves, every 15 minutes on game days and once more just before each kickoff. By default, every add, drop and claim waits for me.",
+      "Each move that helps this week says what it does to the chance of winning the matchup, and each bid how often one that size wins. After the week is over, the app counts what its lineups were worth in points really scored, losses included.",
     ],
     steps: [
       {
@@ -392,10 +424,15 @@ export const lab: Study[] = [
       },
       {
         title: "Bid only when it matters",
-        body: "A bid only has to beat a rival claim, and most claims never draw one. Across 2,275 FAAB claims in these leagues, 41% of skill player claims had a rival and 1 of 14 kicker claims did. So the bid is the minimum unless the chance of a rival times what losing the player would cost is worth at least a point.",
+        body: "A bid only has to beat a rival claim, and most claims never draw one. Across 2,275 FAAB claims in these leagues, 41% of skill player claims had a rival and 1 of 14 kicker claims did. So the bid is the minimum unless the chance of a rival times what losing the player would cost is worth at least a point. From week 10 a claim worth three or more points this week bids half of what is left, because money left after the season is worth nothing.",
         math: ["bid above the minimum only if P(rival) × edge ≥ 1 point"],
         figure: "pc-bid",
         caption: "Where Playcaller puts money in. Edge is the points lost to the next best option.",
+      },
+      {
+        title: "Show the odds",
+        body: "The win chance is a normal curve on the gap between the two projected totals. It was fitted on 17,385 team-weeks of 2025 and checked on 15,758 of 2026, where every ten-point band came within 2.3 points of what happened. It is there to read and never picks a lineup. The odds that a bid wins were counted from 39,526 finished claims, by position, demand and time of season.",
+        math: ["P(win) = Φ(gap / σ)", "σ = 1.18 × max(12, 0.17 × average total × √2) × √(share of starters left)"],
       },
       {
         title: "Know when he's free",
@@ -405,7 +442,7 @@ export const lab: Study[] = [
       },
       {
         title: "Check before sending",
-        body: "Before anything goes to Sleeper, each move is rechecked against the league as it is at that moment: injury designations, game locks, roster and IR room, FAAB left. A test harness runs the real executor against a simulated Sleeper through fifteen scenarios and fails if any move goes wrong.",
+        body: "Before anything goes to Sleeper, each move is rechecked against the league as it is at that moment: injury designations, game locks, roster and IR room, FAAB left. A test harness runs the real executor against a simulated Sleeper through eighteen scenarios and fails if any move goes wrong.",
       },
     ],
     stack: [

@@ -13,20 +13,22 @@ import type { Study } from "./types";
  * board comes from FBI's own engine, not a consensus of expert lists; and
  * leagues connect from Fantrax and Yahoo as well as Sleeper. Every constant in
  * the steps below is from `lib/ros/`, `lib/data/` and `lib/trade/` in that repo.
- * The Discord figure is the one on the public homepage.
+ * The Discord figure is the one on the public homepage. Rechecked on 2026-12-25
+ * against ros-v55, with the dynasty engine (`lib/dynasty/`) and Start / Sit
+ * (`lib/start-sit/`) added once both were live to members.
  */
 export const work: Study[] = [
   {
     slug: "fbi-basketball",
     name: "FBI Basketball",
     meta: ["NBA fantasy", "Product engineering lead", "2026 to now"],
-    deck: "A paid fantasy basketball platform, and the projection engine behind its redraft boards and trade calculator.",
+    deck: "A paid fantasy basketball platform, and the engines behind its rankings, trade calculator and start / sit calls.",
     href: "https://fbi-basketball.com/",
     hrefLabel: "See it live",
     intro: [
       "FBI Basketball is a fantasy basketball brand with a Discord community of more than six thousand managers. I lead product engineering: the site, the projection engine under it, the paid cards, the league integrations, and the Discord bot that ties membership to the community. It opened to the public on September 18, 2026.",
-      "Members get redraft and dynasty rankings, a trade calculator that judges a deal by what it does to each team's week, a head-to-head planner, power rankings for their own leagues, and player pages with shot charts and percentiles. They connect Fantrax, Yahoo, Sleeper or ESPN leagues and every tool runs on their real rosters and scoring. Access is a one-time card for the season, sold through Polar, with Supabase gating each page by role.",
-      "The redraft side ranks off one engine. It reruns twice a day from box scores, injury reports, depth charts and team minutes, and an admin page traces any player through every stage of the arithmetic, so any number on the board can be explained.",
+      "Members get redraft and dynasty rankings, a trade calculator that judges a deal by what it does to each team's week, a Start / Sit page for the night or the week, a head-to-head planner, power rankings for their own leagues, and player pages with shot charts and percentiles. They connect Fantrax, Yahoo, Sleeper or ESPN leagues and every tool runs on their real rosters and scoring. Access is a one-time card for the season, sold through Polar, with Supabase gating each page by role.",
+      "The redraft side ranks off one engine. It reruns twice a day from box scores, injury reports, depth charts and team minutes, and an admin page traces any player through every stage of the arithmetic, so any number on the board can be explained. The dynasty boards have an engine of their own, live since December 2026, which publishes twice a month and records a reason for every move an event causes.",
     ],
     steps: [
       {
@@ -48,8 +50,8 @@ export const work: Study[] = [
       },
       {
         title: "Project minutes and games",
-        body: "Minutes blend a player's own recent role with a curve by rotation rank, and each team's fifteen biggest roles must add up to 241.5 minutes a night. Expected games take what is left on the schedule, subtract the games an injury report implies he will miss, and scale by how often players at his spot in a rotation actually suit up. A news layer reads the latest reports with Claude and can move a player by at most six minutes or 15% of his value, or change the games he is expected to miss within a cap per injury tier.",
-        math: ["games = (remaining − missed) × appearance rate"],
+        body: "Minutes are 60% a player's season and 40% his last five games in a lineup like tonight's, and each team's fifteen biggest roles must add up to 241.5 minutes a night. Expected games start from the same number left for every team, subtract the games an injury implies he will miss, and scale by how often players at his spot in a rotation actually suit up. When an absence has no usable return date, its length comes from a curve measured on 3,391 past absences: a player who has already missed ten games is expected to miss about fifteen more. A news layer reads the latest reports with Claude and can move a player by at most six minutes or 15% of his value, or change the games he is expected to miss within a cap per injury tier.",
+        math: ["minutes = 0.6 · season + 0.4 · last five", "games = (remaining − missed) × appearance rate"],
       },
       {
         title: "Value each category",
@@ -69,8 +71,18 @@ export const work: Study[] = [
       },
       {
         title: "Judge a trade",
-        body: "The trade calculator works out each category's win chance from the edge a trade creates against the weekly swing in that category, measured from three seasons of box scores rather than assumed. Categories combine into an exact distribution of how many you win, and the verdict changes at 1, 3 and 6 points of weekly win chance.",
+        body: "Both rosters are first filled from the best free agents, so a player counts only for what he adds over someone who could be picked up for nothing. The trade calculator then works out each category's win chance from the edge a trade creates against the weekly swing in that category, measured from three seasons of box scores rather than assumed. Categories combine into an exact distribution of how many you win, and the verdict changes at 1, 3 and 6 points of weekly win chance.",
         math: ["P(win category) = Φ(edge / σ)"],
+      },
+      {
+        title: "Call a start or a sit",
+        body: "Pick two to eight players and how many can start. For one night each line is adjusted for the opponent and the player's chance to play, and for a week every game in it is counted. The page plays the window out 20,000 times. In a points league it gives the chance one player outscores another, and calls anything under 55% a toss-up. In a categories league it counts the categories he is ahead in and gives no percentage.",
+        math: ["P(A > B) = Φ((a − b) / √(σa² + σb²))", "σ = 4.09 · points^0.284"],
+      },
+      {
+        title: "Move the dynasty board",
+        body: "Each run starts from the engine's own last board and reads nobody else's rankings. A player moves for an event, such as a long absence, a trade or a role opening up, or by slow rules for age and form measured on ten seasons of history. An event needs a cause and a change in his own minutes. A board where a top 150 player jumps more than 25 places with no reason recorded is held back.",
+        math: ["0.4 ≤ one player's events, multiplied ≤ 1.35"],
       },
     ],
     stack: [

@@ -29,7 +29,7 @@ export const fbiChapter: { surface: string; title: string; body: string; points:
     points: [
       "The chance of winning each category, before and after",
       "A verdict in plain words that changes at 1, 3 and 6 points of weekly win chance",
-      "Uneven trades count the waiver pickup the open spot allows",
+      "Players counted for what they add over the best free agent",
     ],
   },
   {
@@ -40,6 +40,7 @@ export const fbiChapter: { surface: string; title: string; body: string; points:
       "Power rankings for every team in the league",
       "A head-to-head planner for the week's matchup",
       "A trade finder that only suggests deals the calculator approves",
+      "Start / Sit for one night or a whole week, with how sure the call is",
     ],
   },
   {
@@ -58,7 +59,7 @@ export const fbiClose = {
   engine: {
     surface: "fbi-engine",
     title: "One engine under the redraft boards",
-    body: "Every redraft ranking, tier and trade verdict comes from the same run. An admin page traces any player through every stage of the arithmetic, so any number on the board can be explained.",
+    body: "Every redraft ranking, tier and trade verdict comes from the same run. An admin page traces any player through every stage of the arithmetic, so any number on the board can be explained. The dynasty boards run on a second engine, which moves a player only for a cause or a measured trend.",
   },
   cards: {
     surface: "fbi-cards",
@@ -75,13 +76,14 @@ export const shots: Record<Exclude<Brand, "fbi">, string> = {
   fandex: "fandex-scorecard",
   playcaller: "playcaller-moves",
   phantomgm: "phantomgm-tonight",
-  "lineup-lab": "lineup-lab-impact",
+  "lineup-lab": "lineup-lab-moves",
   hitlist: "hitlist-top-plays",
+  hoopiq: "hoopiq-question",
   blakey: "blakey-today",
 };
 
 /** Screens on the home page that have real controls, so they are not wrapped in a link. */
-export const LIVE = new Set(["sharprfi-calculator"]);
+export const LIVE = new Set(["sharprfi-calculator", "hoopiq-question"]);
 
 /** Screens that are drawn as a phone. On the home page a phone stands on the panel with no frame around it. */
 export const PHONES = new Set(["tpdl-matchup", "tpdl-lottery", "playcaller-moves", "phantomgm-tonight"]);
