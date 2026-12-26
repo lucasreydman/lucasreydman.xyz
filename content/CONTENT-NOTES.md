@@ -22,8 +22,12 @@ them through a gauntlet run, so every page was reread against its repo.
 - **HoopIQ** is new (`content/hoopiq-study.ts`). Unofficial fan project, no
   team logos. Friend challenges and the leaderboard need its Supabase project,
   which pauses after a week without use.
-- **Left off on purpose**: The Modern NBA (Lucas keeps it apart from FBI), and
-  FBI Studio, Lloyd and Free Square, which he has not asked to show.
+- **The Modern NBA** was added the same day at Lucas's word. It is its own brand:
+  never place it beside FBI or PhantomGM, or link them in copy. The page covers
+  what a reader gets and how posts are checked, and leaves out how the account
+  is run. Its sample stories are ones it really published.
+- **Left off on purpose**: FBI Studio, Lloyd and Free Square, which he has not
+  asked to show.
 - The About text describes the unattended agent process he wrote. It is from
   the gauntlet skill and the logs of its December runs.
 
@@ -154,7 +158,8 @@ was removed the same day. `AGENTS.md` has the lesson and how the page is built.
   or moved to an injured list with a made-up reason.
 - **Private data stays out.** TPDL teams and managers are invented. Every
   Blakey member, group and figure is invented, and the coach is not named.
-- **Credit.** SHARPRFI: built with Francisco Nevarez. PhantomGM: the FBI
+- **Credit.** SHARPRFI: the credit is on the product itself, so this
+  site names no co-author (Lucas, 2026-12-25). PhantomGM: the FBI
   Basketball team is building it together, Lucas included, and it is still in
   development. Credit it to the team. An earlier draft attributed parts of it
   to a named colleague from code comments; Lucas corrected that: "its just not

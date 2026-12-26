@@ -227,6 +227,23 @@
   color-scheme: dark;
 }
 
+/* themodernnba: web/app/globals.css (flat orange, black and white; Archivo at two widths) */
+.b-modern-nba {
+  --ground: #0a0b0c;
+  --card: #141517;
+  --raised: #1d1f21;
+  --ink: #ffffff;
+  --secondary: #d6d7d9;
+  --muted: #a3a5a9;
+  --line: #34363a;
+  --accent: #ff6700;
+  --accent-ink: #0a0b0c;
+  --display: var(--font-archivo), Arial, sans-serif;
+  --body: var(--font-archivo), Arial, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  color-scheme: dark;
+}
+
 /* hoopiq: public/css/app.css (near-black, volt green; Big Shoulders and Archivo) */
 .b-hoopiq {
   --ground: #0c0d10;

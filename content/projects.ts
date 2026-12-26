@@ -1,6 +1,7 @@
 import { lab } from "./box-score";
 import { glue } from "./glue-study";
 import { hoopiq } from "./hoopiq-study";
+import { modernNba } from "./modern-nba-study";
 import type { Brand, Study } from "./types";
 import { work } from "./work";
 
@@ -50,7 +51,7 @@ export type Project = {
   study: Study;
 };
 
-const studies = [...work, glue, hoopiq, ...lab];
+const studies = [...work, glue, modernNba, hoopiq, ...lab];
 const study = (slug: string): Study => {
   const found = studies.find((s) => s.slug === slug);
   if (!found) throw new Error(`No write-up for ${slug}`);
@@ -62,8 +63,10 @@ const study = (slug: string): Study => {
  *
  * FBI leads because it is the job. Then the four that make the analytics case:
  * a player metric, a pricing model, a whole platform, an index across leagues.
- * Then the tools for his own fantasy play, and HoopIQ, a game (added
- * 2026-12-25). PhantomGM comes after everything
+ * Then the tools for his own fantasy play, and two things made for fans: The
+ * Modern NBA, a news site, and HoopIQ, a game (both added 2026-12-25). The
+ * Modern NBA is a separate brand from FBI, so it never sits next to FBI or
+ * PhantomGM and no copy links them. PhantomGM comes after everything
  * that is finished and his alone, because it is neither, and Blakey is last so
  * that client work runs into the Experience section. Playcaller and PhantomGM
  * are both lineup autopilots drawn as phones: keep them apart.
@@ -75,7 +78,7 @@ export const projects: Project[] = [
     action: { kind: "open", href: "https://glue-index.vercel.app/", label: "Open GLUE Index", note: "Free to use, no account. Every season since 2005-06, and every night since October 2025." },
   },
   {
-    brand: "sharprfi", what: "First inning betting model", part: "Built with Francisco Nevarez", name: "SHARPRFI", sport: "Baseball", kind: "Project", icon: "/brand/sharprfi/mark.svg", study: study("sharprfi"),
+    brand: "sharprfi", what: "First inning betting model", part: "The site, the Poisson model and the backtest", name: "SHARPRFI", sport: "Baseball", kind: "Project", icon: "/brand/sharprfi/mark.svg", study: study("sharprfi"),
     action: { kind: "open", href: "https://sharprfi.vercel.app/", label: "Open SHARPRFI", note: "Free to use, no account. It prices games on MLB game days, so the slate is empty in the off-season." },
   },
   {
@@ -97,6 +100,10 @@ export const projects: Project[] = [
   {
     brand: "hitlist", what: "Hit prop board", part: "Designed and built it", name: "Hitlist", sport: "Baseball", kind: "Project", icon: "/brand/hitlist/mark.svg", study: study("mlb-hitlist"),
     action: { kind: "open", href: "https://hitlist-mlb.vercel.app/", label: "Open Hitlist", note: "Free to use, no account. The board fills on MLB game days, once lineups are posted." },
+  },
+  {
+    brand: "modern-nba", what: "NBA news site and X account", part: "Designed and built it", name: "The Modern NBA", sport: "Basketball", kind: "Project", icon: "/brand/modern-nba/ball.svg", study: study("modern-nba"),
+    action: { kind: "open", href: "https://themodernnba.app/", label: "Read The Modern NBA", note: "Free, no account. It adds to your phone's home screen. Independent, and not affiliated with the NBA." },
   },
   {
     brand: "hoopiq", what: "Daily NBA trivia", part: "Designed and built it", name: "HoopIQ", sport: "Basketball", kind: "Project", icon: "/brand/hoopiq/icon.svg", study: study("hoopiq"),

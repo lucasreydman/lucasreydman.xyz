@@ -78,6 +78,7 @@ export const shots: Record<Exclude<Brand, "fbi">, string> = {
   phantomgm: "phantomgm-tonight",
   "lineup-lab": "lineup-lab-moves",
   hitlist: "hitlist-top-plays",
+  "modern-nba": "modern-nba-feed",
   hoopiq: "hoopiq-question",
   blakey: "blakey-today",
 };
@@ -86,4 +87,4 @@ export const shots: Record<Exclude<Brand, "fbi">, string> = {
 export const LIVE = new Set(["sharprfi-calculator", "hoopiq-question"]);
 
 /** Screens that are drawn as a phone. On the home page a phone stands on the panel with no frame around it. */
-export const PHONES = new Set(["tpdl-matchup", "tpdl-lottery", "playcaller-moves", "phantomgm-tonight"]);
+export const PHONES = new Set(["tpdl-matchup", "tpdl-lottery", "playcaller-moves", "modern-nba-feed", "phantomgm-tonight"]);

@@ -1,5 +1,5 @@
 /** A project, by the name of its brand scope in `app/globals.css` (`.b-<brand>`). */
-export type Brand = "fbi" | "glue" | "phantomgm" | "tpdl" | "fandex" | "playcaller" | "lineup-lab" | "sharprfi" | "hitlist" | "hoopiq" | "blakey";
+export type Brand = "fbi" | "glue" | "phantomgm" | "tpdl" | "fandex" | "playcaller" | "lineup-lab" | "sharprfi" | "hitlist" | "modern-nba" | "hoopiq" | "blakey";
 
 export type Profile = {
   name: string;

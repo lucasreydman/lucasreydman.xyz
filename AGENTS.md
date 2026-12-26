@@ -38,8 +38,8 @@ Other routes: `/work/[brand]`, one page per project in its own brand (wordmark, 
 
 FBI Basketball is his current job and leads. Blakey Breakthrough was client work. The rest are projects for his own leagues and questions: never present them as businesses.
 
-**Order and actions** (Lucas, 2026-11-16). The order is in `content/projects.ts`, with the reasons in the comment above the list: the job, then the four that make the analytics case, then the tools for his own fantasy play, then HoopIQ (a trivia game), then PhantomGM (unfinished, built with the FBI team), then Blakey (client work) into Experience. Every project ends on one of these, set by its `action` there and drawn by `components/site/project-action.tsx`:
-- **Free tool, linked**: GLUE Index, SHARPRFI, Fandex, Lineup Lab, Hitlist, HoopIQ. Load the address signed out before adding or changing one.
+**Order and actions** (Lucas, 2026-11-16). The order is in `content/projects.ts`, with the reasons in the comment above the list: the job, then the four that make the analytics case, then the tools for his own fantasy play, then The Modern NBA (a news site) and HoopIQ (a trivia game), then PhantomGM (unfinished, built with the FBI team), then Blakey (client work) into Experience. Every project ends on one of these, set by its `action` there and drawn by `components/site/project-action.tsx`:
+- **Free tool, linked**: GLUE Index, SHARPRFI, Fandex, Lineup Lab, Hitlist, The Modern NBA, HoopIQ. Load the address signed out before adding or changing one.
 - **Coming soon, no link**: Playcaller and PhantomGM.
 - **Email about a build**: TPDL (a platform for your own league) and Blakey (freelance work for a business or brand).
 - FBI links to its site from the chapter.
@@ -77,7 +77,7 @@ Data rules that matter: sample data only; real athletes are fine and are shown w
 - `content/resume.ts` feeds the résumé page, the print sheet and the Experience section.
 - After changing the résumé: build, start, then `node tools/make-resume.mjs <url>` and commit the PDF. It fails if the sheet runs past one page.
 
-Credit: SHARPRFI was built with Francisco Nevarez. PhantomGM is being built by the FBI Basketball team, Lucas included: credit it to the team and never to a named individual (Lucas, 2026-11-11: "we build it together"). The same goes for FBI itself: say "the FBI team" or "FBI's analysts", and do not name colleagues.
+Credit: SHARPRFI carries no co-author line on this site, because the credit is on the product itself (Lucas, 2026-12-25). Describe what it does and never claim he wrote the simulation engine. PhantomGM is being built by the FBI Basketball team, Lucas included: credit it to the team and never to a named individual (Lucas, 2026-11-11: "we build it together"). The same goes for FBI itself: say "the FBI team" or "FBI's analysts", and do not name colleagues.
 
 Stack: Next.js 16 (App Router), React 19, TypeScript, Tailwind v4. `npm run dev` / `npm run build` / `npm run lint`.
 

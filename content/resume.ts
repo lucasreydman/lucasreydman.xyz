@@ -206,7 +206,7 @@ export const resumeProjects: { brand: Brand; name: string; line: string; short: 
   {
     brand: "sharprfi",
     name: "SHARPRFI",
-    line: "MLB first-inning model. A Poisson model and a batter-by-batter simulation price every game, with fair odds and a published backtest. Built with Francisco Nevarez.",
+    line: "MLB first-inning model. A Poisson model and a batter-by-batter simulation price every game, with fair odds and a published backtest.",
     short: "MLB first-inning run model: Poisson plus batter-by-batter simulation, fair odds, published backtest.",
   },
   {
@@ -232,6 +232,12 @@ export const resumeProjects: { brand: Brand; name: string; line: string; short: 
     name: "Hitlist",
     line: "Ranks hit props by batter versus pitcher history, weighted by sample size, with a hit chance from expected at bats.",
     short: "Ranks MLB hit props by batter versus pitcher history, weighted by sample size.",
+  },
+  {
+    brand: "modern-nba",
+    name: "The Modern NBA",
+    line: "An NBA news site and X account. Its software picks the biggest story, checks every number, quote and level of certainty against the source, and publishes it with credit to the reporter.",
+    short: "NBA news site and X account whose software checks each post against its source before it runs.",
   },
   {
     brand: "hoopiq",
@@ -266,7 +272,7 @@ export const schoolProject = {
 
 /** The rest of the projects, named with what each is. The sheet leads into this with a pointer to the site. */
 export const alsoBuilt =
-  "TPDL (dynasty league platform), GLUE Index (NBA player index), Fandex (franchise index), SHARPRFI (MLB model, with Francisco Nevarez), Hitlist (hit props), Playcaller and Lineup Lab (fantasy football), HoopIQ (NBA trivia), PhantomGM (with my team) and Blakey Breakthrough (client dashboard).";
+  "TPDL (dynasty league platform), GLUE Index (NBA player index), Fandex (franchise index), SHARPRFI and Hitlist (MLB betting models), Playcaller and Lineup Lab (fantasy football), The Modern NBA (news site), HoopIQ (NBA trivia), PhantomGM (with my team) and Blakey Breakthrough (client dashboard).";
 
 /*
   The three lines under "What I do there" in the FBI chapter on the home page.

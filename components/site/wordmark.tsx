@@ -80,6 +80,13 @@ export function Wordmark({ brand }: { brand: Brand }) {
           <span className="font-display text-[1.7em] font-extrabold leading-none tracking-[-0.03em]">Hitlist</span>
         </span>
       );
+    case "modern-nba":
+      return (
+        <span className="flex items-center gap-[0.5em]">
+          <Image src="/brand/modern-nba/ball.svg" alt="" width={100} height={100} unoptimized className="h-[2.1em] w-[2.1em]" />
+          <Image src="/brand/modern-nba/line-on-dark.svg" alt="" width={297} height={30} unoptimized className="h-[1.1em] w-auto" />
+        </span>
+      );
     case "hoopiq":
       return (
         <span className="flex items-center gap-[0.4em]">
@@ -110,6 +117,7 @@ export const HEADING: Record<Brand, string> = {
   "lineup-lab": "font-display font-bold tracking-[0.005em]",
   sharprfi: "font-display font-bold tracking-[-0.02em]",
   hitlist: "font-display font-bold tracking-[-0.02em]",
+  "modern-nba": "font-display font-[750] tracking-[-0.02em]",
   hoopiq: "font-display font-extrabold uppercase tracking-[0.01em]",
   blakey: "font-display font-bold tracking-[-0.02em]",
 };
