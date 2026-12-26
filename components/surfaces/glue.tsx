@@ -1,3 +1,4 @@
+import Image from "next/image";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import {
@@ -118,15 +119,9 @@ const LINK =
 
 const px = (n: number) => `calc(var(--px) * ${n})`;
 
-/** The mark as app/layout.tsx draws it: two credits right of the axis, one debit left. */
+/** The mark, as components/Mark.tsx draws it: a glue bottle with a basketball on its label. */
 function Mark({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 20 20" className={cn("shrink-0", className)}>
-      <rect x="10" y="2" width="9" height="4" fill="#1b5e4b" />
-      <rect x="10" y="8" width="5" height="4" fill="#1b5e4b" />
-      <rect x="3" y="14" width="7" height="4" fill="#b3261e" />
-    </svg>
-  );
+  return <Image src="/brand/glue/icon.svg" alt="" width={64} height={64} unoptimized className={cn("shrink-0", className)} />;
 }
 
 const Meta = ({ children, className }: { children: ReactNode; className?: string }) => (
@@ -1228,13 +1223,13 @@ export function GlueMethod() {
 
 /* ─── mark ──────────────────────────────────────────────────────────────── */
 
-/** The ledger mark large, with the wordmark and the acronym as the header sets them. */
+/** The mark large, with the wordmark and the acronym as the header sets them. */
 export function GlueMark() {
   return (
     <Surface
       w={400}
       brand="glue"
-      label="The GLUE Index mark: two green credit bars to the right of an axis and one red debit bar to the left, beside the GLUE wordmark and the line Gritty, Low-Usage, Errorless."
+      label="The GLUE Index mark: a glue bottle with a red cap and a basketball on its label, beside the GLUE wordmark and the line Gritty, Low-Usage, Errorless."
       className="bg-ground"
     >
       <div className="flex flex-col items-center px-8 pb-13 pt-14">
@@ -1304,8 +1299,8 @@ export const SURFACES: SurfaceDef[] = [
   },
   {
     id: "glue-mark",
-    title: "Ledger mark",
-    caption: "The mark is a small ledger: two credits to the right of an axis and one debit to the left, set beside the wordmark as the site's header sets it.",
+    title: "The mark",
+    caption: "The mark is a glue bottle with a basketball on its label, set beside the wordmark as the site's header sets it.",
     tile: GlueMark,
   },
 ];
