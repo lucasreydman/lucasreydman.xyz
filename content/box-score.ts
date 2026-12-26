@@ -42,7 +42,7 @@ export const lab: Study[] = [
     meta: ["MLB", "First inning model", "2026"],
     deck: "Will anybody score in the first inning, and is the posted price worth taking?",
     intro: [
-      "The first inning is its own betting market: NRFI if neither team scores, YRFI if someone does. SHARPRFI prices every game on the slate both ways. Two engines estimate the chance of a run, a Poisson model and a batter by batter simulation, and the headline is their average. I built it with Francisco Nevarez, whose simulation is the second engine.",
+      "The first inning is its own betting market: NRFI if neither team scores, YRFI if someone does. SHARPRFI prices every game on the slate both ways. Two engines estimate the chance of a run, a Poisson model and a batter by batter simulation, and the headline is their average.",
       "Both engines were calibrated so that league-average inputs give 49.05%, the share of games from 2023 to 2025 with a first inning run. Everything a matchup does is measured as distance from that.",
     ],
     steps: [

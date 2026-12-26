@@ -6,9 +6,9 @@ import type { ProjectDepth } from "../types";
   lib/ and scripts/backtest.mjs. Every number below is a constant in that code
   or a figure from the backtest the README documents.
 
-  Credit: the product's footer reads "Built by Lucas Reydman & Francisco
-  Nevarez". The simulation engine and the bet value layer are adapted from
-  Francisco's model, and the copy says so.
+  The simulation engine and the bet value layer are adapted from a contributed
+  model. Say what they do, and never that Lucas wrote them. The credit is on the
+  product itself (Lucas, 2026-12-25).
 */
 export const depth: ProjectDepth = {
   features: [
@@ -101,7 +101,7 @@ export const depth: ProjectDepth = {
         {
           name: "Bet value calculator",
           detail:
-            "Inside each matchup you can enter your book's odds and get the implied probability, the model's probability and the expected value per unit staked. This layer is adapted from Francisco Nevarez's model.",
+            "Inside each matchup you can enter your book's odds and get the implied probability, the model's probability and the expected value per unit staked.",
         },
         {
           name: "A banded verdict",
@@ -271,12 +271,12 @@ export const depth: ProjectDepth = {
     {
       name: "The simulation engine",
       detail:
-        "Contributed by Francisco Nevarez and adapted for the site. Each batter's reach probability comes from season wOBA shrunk by plate appearances, a platoon adjustment against the starter's hand, the starter's on-base rate allowed and the square root of the park factor, and each half inning is played 10,000 times with a random generator seeded by the game's id, so the same inputs always return the same number.",
+        "Each batter's reach probability comes from season wOBA shrunk by plate appearances, a platoon adjustment against the starter's hand, the starter's on-base rate allowed and the square root of the park factor, and each half inning is played 10,000 times with a random generator seeded by the game's id, so the same inputs always return the same number.",
     },
     {
-      name: "Changes to the contributed model",
+      name: "Changes from the first simulation",
       detail:
-        "The adaptation made the opposing pitcher affect reach probability, simulated all nine hitters where the original stopped at four, and advanced runners on walks only when forced.",
+        "The opposing pitcher now affects reach probability, all nine hitters are simulated where the first version stopped at four, and runners advance on walks only when forced.",
     },
     {
       name: "Calibrating the simulation",
@@ -335,7 +335,7 @@ export const depth: ProjectDepth = {
     {
       name: "What the backtest rejected",
       detail:
-        "The contributed model's win-streak multipliers were tested in the same run and scored 0.2538 with a calibration gap of +7.8%, so they are switched off by a constant, and the contributed script reproduced as coded scored 0.2577 with a gap of -10.3%. The script can also compare alternative early-season shrinkage schedules against the current one.",
+        "The first version's win-streak multipliers were tested in the same run and scored 0.2538 with a calibration gap of +7.8%, so they are switched off by a constant, and that version reproduced as coded scored 0.2577 with a gap of -10.3%. The script can also compare alternative early-season shrinkage schedules against the current one.",
     },
     {
       name: "The backtest's weaknesses",

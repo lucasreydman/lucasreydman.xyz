@@ -6,6 +6,7 @@ import { SURFACES as fandex } from "./fandex";
 import { SURFACES as fbi } from "./fbi";
 import { SURFACES as glue } from "./glue";
 import { SURFACES as lineupLab } from "./lineup-lab";
+import { SURFACES as modernNba } from "./modern-nba";
 import { SURFACES as phantomgm } from "./phantomgm";
 import { SURFACES as playcaller } from "./playcaller";
 import { SURFACES as sharprfi } from "./sharprfi";
@@ -23,6 +24,7 @@ export const SURFACES: Record<Brand, SurfaceDef[]> = {
   "lineup-lab": lineupLab,
   sharprfi,
   hitlist,
+  "modern-nba": modernNba,
   hoopiq,
   blakey,
 };
