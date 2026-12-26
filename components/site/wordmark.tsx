@@ -23,12 +23,8 @@ export function Wordmark({ brand }: { brand: Brand }) {
     case "glue":
       return (
         <span className="flex items-center gap-[0.4em]">
-          {/* The ledger mark, drawn as the product's header draws it: two credits right of the axis, one debit left. */}
-          <svg viewBox="0 0 20 20" className="h-[1.5em] w-[1.5em]" aria-hidden="true">
-            <rect x="10" y="2" width="9" height="4" fill="#1b5e4b" />
-            <rect x="10" y="8" width="5" height="4" fill="#1b5e4b" />
-            <rect x="3" y="14" width="7" height="4" fill="#b3261e" />
-          </svg>
+          {/* A glue bottle with a basketball on its label, as the product's header sets it. */}
+          <Image src="/brand/glue/icon.svg" alt="" width={64} height={64} unoptimized className="h-[1.7em] w-[1.7em]" />
           <span className="font-display text-[2em] font-bold leading-none tracking-[0.01em]">GLUE</span>
         </span>
       );

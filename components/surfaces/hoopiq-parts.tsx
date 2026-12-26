@@ -1,3 +1,4 @@
+import Image from "next/image";
 import type { CSSProperties, ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
@@ -8,7 +9,6 @@ import { cn } from "@/lib/utils";
 */
 
 const ICONS = {
-  ball: <><path d="M19 4.9 5 19.1" /><path d="M2 12A10 10 0 0 0 12 2" /><path d="M22 12a10 10 0 0 0-10 10" /><path d="m5 4.9 14 14.2" /><circle cx="12" cy="12" r="10" /></>,
   flame: <path d="M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4" />,
   zap: <path d="M15.914 4a1.5 1.5 0 0 0-2.474-1.561l-9 9A1.5 1.5 0 0 0 5.5 14h4.002a.5.5 0 0 1 .471.666L8.086 20a1.5 1.5 0 0 0 2.475 1.56l9-9A1.5 1.5 0 0 0 18.5 10h-3.997a.5.5 0 0 1-.472-.667z" />,
   shirt: <path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23" />,
@@ -50,13 +50,11 @@ export function Icon({ name, className, fill }: { name: IconName; className?: st
 /** The display face leans: headings are skewed 7 degrees in app.css. */
 export const LEAN: CSSProperties = { transform: "skewX(-7deg)", transformOrigin: "left" };
 
-/** The header: ball badge, wordmark, day streak and level. */
+/** The header: the brain-fold basketball, wordmark, day streak and level. */
 export function TopBar({ streak, level, wide }: { streak: number; level: number; wide?: boolean }) {
   return (
     <div className={cn("flex items-center gap-2 border-b border-[#232430]", wide ? "h-17 px-8" : "h-14 px-4")}>
-      <span className="flex h-8 w-8 -rotate-16 items-center justify-center r-16 bg-accent p-0.75 text-[#0c0d10]">
-        <Icon name="ball" className="h-full w-full" />
-      </span>
+      <Image src="/brand/hoopiq/ball.svg" alt="" width={64} height={64} unoptimized className="h-8 w-8" />
       <span className="font-display t-28 font-black leading-none" style={{ transform: "skewX(-8deg)" }}>
         HOOP<span className="text-accent">IQ</span>
       </span>
