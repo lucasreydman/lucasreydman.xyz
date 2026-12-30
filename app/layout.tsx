@@ -19,7 +19,8 @@ export const metadata: Metadata = {
   creator: profile.name,
   openGraph: {
     type: "website",
-    url: siteUrl,
+    /* Resolves to each page's own address, so a shared project link is credited to that project. */
+    url: "./",
     siteName: profile.name,
     title: "Lucas Reydman, Software Developer",
     description:
