@@ -17,20 +17,18 @@ export const metadata: Metadata = {
     "Software developer working in analytics and AI: projection models, betting models and fantasy tools, from the math to the product. Product engineering lead at FBI Basketball.",
   authors: [{ name: profile.name, url: siteUrl }],
   creator: profile.name,
+  /*
+    No title or description in `openGraph` or `twitter`: Next fills them from each
+    page's own, so a shared link previews as the page it points to.
+  */
   openGraph: {
     type: "website",
     /* Resolves to each page's own address, so a shared project link is credited to that project. */
     url: "./",
     siteName: profile.name,
-    title: "Lucas Reydman, Software Developer",
-    description:
-      "Projection models, betting models and fantasy tools, from the math to the product.",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Lucas Reydman, Software Developer",
-    description:
-      "Projection models, betting models and fantasy tools, from the math to the product.",
   },
   alternates: { canonical: siteUrl },
 };
