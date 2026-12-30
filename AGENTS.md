@@ -8,9 +8,9 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 <!-- END:nextjs-agent-rules -->
 
-# lucasreydman.xyz
+# lucasreydman.com
 
-Personal website for Lucas Reydman, a software developer looking for work in software, analytics and AI. Sport is the subject of most of the work, and it is not the whole pitch (Lucas, 2026-11-17: "this is about sports but also about software development and AI"): keep all three in the hero and the contact line. The two headlines say "Software, analytics and AI" without the word "sports" so they also read for a general audience (Lucas, same day); the hero sub, the page metadata and the résumé summary use the same wording. Sport is named in the About text and shown by the work itself. Live at `lucasreydman.xyz`, on the Vercel project `lucasreydman-xyz`, deployed from `main`.
+Personal website for Lucas Reydman, a software developer looking for work in software, analytics and AI. Sport is the subject of most of the work, and it is not the whole pitch (Lucas, 2026-11-17: "this is about sports but also about software development and AI"): keep all three in the hero and the contact line. The two headlines say "Software, analytics and AI" without the word "sports" so they also read for a general audience (Lucas, same day); the hero sub, the page metadata and the résumé summary use the same wording. Sport is named in the About text and shown by the work itself. Live at `lucasreydman.com`, on the Vercel project `lucasreydman-xyz`, deployed from `main`. It moved from `lucasreydman.xyz` on 2026-12-30; that domain expires 2027-04-02 and will not be renewed, and until then `next.config.ts` redirects it, page for page. The repo and the Vercel project keep the old name.
 
 ## What this site is
 

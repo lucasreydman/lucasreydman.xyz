@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 import { projects } from "@/content/projects";
 
-const site = "https://lucasreydman.xyz";
+const site = "https://lucasreydman.com";
 
 /* The wall, the résumé, and one page per project. The print sheet is left out: it is the PDF's source. */
 export default function sitemap(): MetadataRoute.Sitemap {

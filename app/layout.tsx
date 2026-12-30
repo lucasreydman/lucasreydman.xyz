@@ -3,7 +3,7 @@ import { profile } from "@/content/profile";
 import { fontVariables } from "./fonts";
 import "./globals.css";
 
-const siteUrl = "https://lucasreydman.xyz";
+const siteUrl = "https://lucasreydman.com";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),

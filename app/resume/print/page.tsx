@@ -36,7 +36,7 @@ const SHEET_ROLES: Record<string, number> = {
 /* The sheet gives FBI its full name, so nobody reads the initials as the bureau. */
 const SHEET_ORG: Record<string, string> = { "FBI Basketball": "Fantasy Basketball International" };
 
-const site = "lucasreydman.xyz";
+const site = "lucasreydman.com";
 
 export default function ResumePrint() {
   const roles = experience

@@ -103,7 +103,7 @@ export const projects: Project[] = [
   },
   {
     brand: "modern-nba", what: "NBA news site and X account", part: "Designed and built it", name: "The Modern NBA", sport: "Basketball", kind: "Project", icon: "/brand/modern-nba/ball.svg", study: study("modern-nba"),
-    action: { kind: "open", href: "https://themodernnba.app/", label: "Read The Modern NBA", note: "Free, no account. It adds to your phone's home screen. Independent, and not affiliated with the NBA." },
+    action: { kind: "open", href: "https://themodernnba.com/", label: "Read The Modern NBA", note: "Free, no account. It adds to your phone's home screen. Independent, and not affiliated with the NBA." },
   },
   {
     brand: "hoopiq", what: "Daily NBA trivia", part: "Designed and built it", name: "HoopIQ", sport: "Basketball", kind: "Project", icon: "/brand/hoopiq/icon.svg", study: study("hoopiq"),
